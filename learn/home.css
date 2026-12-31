@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f1e3, #17150f);
+  --ink: light-dark(#17150f, #f6f2e6);
+  --soft: light-dark(#514c3f, #b5ae9c);
+  --line: light-dark(#dbd2bc, #3d392f);
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { width: min(100% - 40px, 1360px); margin-inline: auto; padding: clamp(16px, 2vw, 28px) 0 clamp(32px, 5vw, 72px); }
+.bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: clamp(28px, 4vw, 48px); }
+.home { color: inherit; font-weight: 650; text-underline-offset: 3px; }
+.bar .controls { margin-left: auto; } /* on the right, also with no name beside it */
+/* Narrow phones: room for the theme switch and a long language name beside it. */
+@media (max-width: 360px) { .home { font-size: 16px; } }
+h1 { font-size: clamp(38px, 5vw, 60px); line-height: 1.05; letter-spacing: -0.025em; max-width: 20ch; text-wrap: balance; }
+.sub { margin-top: 12px; font-size: clamp(22px, 2.6vw, 32px); font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+.lead { margin-top: 12px; max-width: 52ch; color: var(--soft); font-size: 20px; }
+.sites { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 3.4vw, 48px); margin-top: clamp(28px, 4vw, 52px); }
+.site { display: block; color: inherit; text-decoration: none; border-radius: 14px; }
+.site:focus-visible, .tile:has(.cover:focus-visible) { outline: 3px solid var(--ink); outline-offset: 8px; }
+/* A quiz's card: its picture, and under it the name and a line on what you learn. The words have
+   their own place, so they never cover the picture. */
+.quiz { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); background: #17150f; box-shadow: 0 10px 24px rgb(0 0 0 / .22); }
+.quiz img { display: block; width: 100%; height: auto; }
+.caption { flex: 1; padding: 14px clamp(14px, 2.4vw, 28px) 18px; color: #f6f2e6; }
+.caption h2 { font-size: clamp(19px, 2.4vw, 30px); line-height: 1.2; letter-spacing: -0.015em; }
+.caption p { margin-top: 4px; font-size: clamp(14px, 1.3vw, 17px); line-height: 1.35; }
+.quiz:hover { border-color: var(--ink); }
+/* A topic's card is a credit card: a card's shape, a chip, and the quizzes where the number goes.
+   Its sizes follow its width, so it looks the same on every screen. */
+.tile { container-type: inline-size; }
+.panel { position: relative; display: flex; flex-direction: column; aspect-ratio: 856 / 540; padding: 6cqw 7cqw; border: 1px solid var(--line); border-radius: 5cqw; color: #17150f; box-shadow: 0 10px 24px rgb(0 0 0 / .22); }
+/* the shine on the plastic */
+.panel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(125deg, rgb(255 255 255 / .45), rgb(255 255 255 / 0) 38%, rgb(0 0 0 / 0) 62%, rgb(0 0 0 / .14)); pointer-events: none; }
+.cardtop { display: flex; align-items: center; gap: 3cqw; margin-bottom: auto; }
+.chip { width: 13cqw; }
+.wave { width: 7cqw; }
+.mark { width: 10cqw; margin-left: auto; }
+.mark-heart, .mark-diamond { color: #b3121f; }
+/* the cap is larger than a suit: it may stick out of the row, but not move the chip down */
+.mark-joker { width: 17cqw; margin-block: -3.5cqw; }
+.panel-advanced { color: #fbf7ec; }
+.empty { margin-top: clamp(28px, 4vw, 52px); max-width: 48ch; font-size: 20px; }
+.panel h2 { margin: 2cqw 0 0; font-size: 7.6cqw; line-height: 1.08; text-wrap: balance; }
+.panel p { margin-top: 1.5cqw; font-size: max(12px, 3.8cqw); line-height: 1.3; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; column-gap: 5cqw; margin-top: 4cqw; font: 650 max(12px, 4.4cqw)/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.site:hover .panel { border-color: var(--ink); }
+.panel a { color: inherit; text-decoration: none; }
+.cover::before { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.cover:focus-visible { outline: none; } /* the card shows it */
+/* The quizzes on a card lie above its link. The padding makes them easier to tap and moves nothing. */
+.chips a { position: relative; margin: -6px -4px; padding: 6px 4px; border-radius: 4px; }
+.chips a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* A few plain words on a topic, under its quizzes. */
+.about { margin-top: clamp(32px, 4vw, 52px); max-width: 68ch; color: var(--soft); font-size: 15px; }
+.about + footer { margin-top: 24px; }
+footer { margin-top: clamp(48px, 6vw, 80px); color: var(--soft); font-size: 15px; }
+footer a:not(.support) { color: inherit; text-underline-offset: 3px; }
+footer .contact { margin-top: 20px; }
+/* An odd last topic card sits in the middle of its row, as wide as the others. */
+.tile:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - clamp(14px, 1.7vw, 24px)); }
+@media (max-width: 820px) { .tile:last-child:nth-child(odd) { width: 100%; } }
+@media (max-width: 820px) { .sites { grid-template-columns: minmax(0, 1fr); gap: 44px; } }
+
+/* Phones: the cards closer together. */
+@media (max-width: 600px) { .sites { gap: 22px; } }
+
+/* Chinese: a font for the simplified characters and no squeezed headings. */
+body:lang(zh) { font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+:lang(zh) :is(h1, h2, .sub) { letter-spacing: 0; }

@@ -1,0 +1,22 @@
+{
+  // Sends the old addresses to keeplearning.dev. The Workers keep the names that they had when they
+  // served the sites, so their domains stay attached to them. The top one is the YAML one.
+  "name": "yaml-quiz",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "yaml.lakeguard.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "env": {
+    "hcl": { "name": "hcl-quiz", "routes": [{ "pattern": "hcl.lakeguard.dev", "custom_domain": true }] },
+    "k8s": { "name": "k8s-quiz", "routes": [{ "pattern": "k8s.lakeguard.dev", "custom_domain": true }] },
+    "actions": { "name": "actions-quiz", "routes": [{ "pattern": "actions.lakeguard.dev", "custom_domain": true }] },
+    "learn": {
+      "name": "learn-start",
+      "routes": [
+        { "pattern": "learn.lakeguard.dev", "custom_domain": true },
+        { "pattern": "www.keeplearning.dev", "custom_domain": true }
+      ]
+    }
+  }
+}

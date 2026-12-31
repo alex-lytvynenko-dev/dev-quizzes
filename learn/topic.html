@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{search}} | keeplearning.dev</title>
+    <meta name="description" content="{{description}}">
+    {{robots}}
+    <link rel="canonical" href="https://keeplearning.dev{{base}}{{path}}">
+    {{alternates}}
+    <script src="/language.js"></script>
+    <script src="/feedback.js" defer></script>
+    <meta property="og:type" content="website">
+    {{locales}}
+    <meta property="og:title" content="{{search}} | keeplearning.dev">
+    <meta property="og:description" content="{{description}}">
+    <meta property="og:url" content="https://keeplearning.dev{{base}}{{path}}">
+    <meta property="og:site_name" content="keeplearning.dev">
+    <meta property="og:image" content="https://keeplearning.dev{{base}}/social.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    {{data}}
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="stylesheet" href="/home.css">
+  </head>
+  <body>
+    <main>
+      <div class="bar"><a class="home" href="{{base}}/">keeplearning.dev</a>{{menu}}</div>
+      <h1>{{title}}</h1>
+      <p class="sub">{{name}}</p>
+      {{quizzes}}
+      {{about}}
+      {{footer}}
+    </main>
+    {{feedbackBox}}
+  </body>
+</html>

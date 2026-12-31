@@ -1,0 +1,25 @@
+{
+  "name": "dev-quizzes",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "start": "npm run build && python3 -m http.server 8080 --directory dist",
+    "pretest": "npm run build",
+    "test": "node --test test/*.test.js",
+    "deploy": "npm test && wrangler deploy && npm run deploy:redirects",
+    "deploy:redirects": "for e in '' hcl k8s actions learn; do wrangler deploy -c redirect/wrangler.jsonc --env=\"$e\" || exit 1; done"
+  },
+  "devDependencies": {
+    "@jitl/quickjs-asmjs-mjs-release-sync": "0.32.0",
+    "acorn": "8.19.0",
+    "graphql": "17.2.0",
+    "js-yaml": "4.3.3",
+    "pyodide": "314.0.8",
+    "quickjs-emscripten-core": "0.32.0",
+    "sql.js": "1.17.0",
+    "wrangler": "4.177.0",
+    "yaml": "2.9.1"
+  }
+}

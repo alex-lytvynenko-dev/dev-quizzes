@@ -1,0 +1,19 @@
+Copyright (c) 2026 Alex Lytvynenko (alex-lytvynenko-dev). All rights reserved.
+
+This covers the code, questions, answers, explanations, lessons, tasks, texts,
+translations, design and artwork in this repository and on keeplearning.dev.
+
+You may use the site at keeplearning.dev free of charge, and read the code in
+this repository. No other permission is given: without prior written permission
+you may not copy, modify, publish, distribute, host, sublicense or sell this
+work or any part of it. This does not limit what the law allows anyway, or the
+rights GitHub's Terms of Service give other GitHub users for public
+repositories (viewing and forking on GitHub).
+
+Third-party parts are not covered by this notice and keep their own licences,
+among them js-yaml (MIT), sql.js (MIT) with SQLite (public domain), and Pyodide
+(MPL-2.0) with CPython (PSF licence).
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY ARISING FROM THE WORK OR ITS USE.

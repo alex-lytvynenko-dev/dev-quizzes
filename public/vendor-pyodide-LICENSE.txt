@@ -1,0 +1,8 @@
+The files in this folder are Pyodide 314.0.8, CPython 3.14 compiled to WebAssembly, copied unchanged
+from the npm package "pyodide".
+
+Pyodide is under the Mozilla Public License 2.0: https://www.mozilla.org/MPL/2.0/
+Its source code: https://github.com/pyodide/pyodide/tree/314.0.8
+
+CPython and its standard library are under the Python Software Foundation License:
+https://docs.python.org/3.14/license.html
