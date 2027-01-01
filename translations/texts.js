@@ -12,10 +12,12 @@ const calls = (file) => [...readFileSync(file, 'utf8').matchAll(/\bsay\('((?:\\.
 export const common = () => [...new Set([
   ...['build.js', ...readdirSync('public').filter((f) => f.endsWith('.js')).map((f) => `public/${f}`)].flatMap(calls),
   ...[...topics, joker].flatMap((t) => [t.title, t.name, ...(t.search ? [t.search] : [])]),
+  ...joker.sections.map((s) => s.search),
 ])];
 export const learn = () => [...new Set([
   ...['learn/page.html', 'learn/topic.html'].flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/\[\[(.+?)\]\]/g)].map((m) => m[1])),
   ...[...topics, joker].flatMap((t) => [t.description, t.about]),
+  ...joker.sections.map((s) => s.description),
   ...shownTopics.flatMap((t) => t.quizzes.flatMap((q) => [q.title, q.text, q.alt])),
 ])];
 

@@ -68,6 +68,7 @@ h3 { font-size: 19px; line-height: 1.3; }
 .quizzes .topic + .topic { border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
 .quizzes .topic :is(strong, small) { display: block; line-height: 1.35; }
 .quizzes .topic small { font-size: 13px; opacity: .75; }
+.quizzes .topic ul ul { padding-left: 14px; }
 .top .quizzes .heading { padding-block: 2px; }
 .top .quizzes a { display: block; padding: 6px 12px; border-radius: 6px; font-weight: 400; text-decoration: none; }
 .top .quizzes a:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }

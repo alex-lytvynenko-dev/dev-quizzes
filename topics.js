@@ -209,13 +209,24 @@ export const topics = [
   },
 ];
 
-// The joker: the last card, for the advanced topics, outside the list and the suits' order. Its page
-// lists its quizzes under subtopics (`sections`).
+// The joker: the last card, for the advanced topics, outside the list and the suits' order. Its card
+// names no quiz. Its page shows a casino chip for each subtopic (`sections`), and a subtopic's own
+// page at /advanced/<id>/ has the quizzes' cards. To add a subtopic, add it to `sections`.
 const aws = [
   {
     id: 'eks', menu: 'EKS', title: 'Advanced EKS quiz',
     text: 'Access, pod networking, nodes, storage, upgrades and the ways they break.',
     alt: 'Main page of the advanced EKS quiz',
+  },
+];
+const sections = [
+  {
+    id: 'aws',
+    name: 'AWS', // on the chip; names of products are not translated
+    long: 'Amazon Web Services',
+    search: 'Advanced AWS topics',
+    description: 'Advanced quizzes on Amazon Web Services, starting with Amazon EKS. Free, in your browser, no account.',
+    quizzes: aws,
   },
 ];
 export const joker = {
@@ -226,8 +237,8 @@ export const joker = {
   search: 'Advanced topics',
   description: 'Advanced topics for after the basics, starting with AWS: a long quiz on Amazon EKS. Free, in your browser, no account.',
   about: 'We\'ve been expecting you. Just not this early.',
-  sections: [{ name: 'AWS', quizzes: aws }], // subtopics are names of products, not translated
-  quizzes: aws,
+  sections,
+  quizzes: sections.flatMap((s) => s.quizzes),
 };
 
 export const shownTopics = [...topics, joker].filter((t) => t.quizzes.length > 0);
