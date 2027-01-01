@@ -262,6 +262,11 @@ const hacking = [
     text: 'Padding oracles, nonce reuse, length extension, downgrades, side channels and post-quantum cryptography.',
     alt: 'Main page of the cryptography attacks quiz',
   },
+  {
+    id: 'supply-chain', menu: 'Supply chain', title: 'Supply chain attacks quiz',
+    text: 'Poisoned packages, hijacked pipelines, worms and what gives them away.',
+    alt: 'Main page of the supply chain attacks quiz',
+  },
 ];
 const sections = [
   {
