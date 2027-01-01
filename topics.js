@@ -237,6 +237,11 @@ const hacking = [
     text: 'Families, static and dynamic analysis, indicators, response and recovery.',
     alt: 'Main page of the advanced malware and ransomware quiz',
   },
+  {
+    id: 'identity', menu: 'Identity attacks', title: 'Identity attacks quiz',
+    text: 'Active Directory, Kerberos, relay, certificates, Entra ID, tokens and MFA.',
+    alt: 'Main page of the identity attacks quiz',
+  },
 ];
 const sections = [
   {
