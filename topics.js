@@ -292,6 +292,11 @@ const hacking = [
     text: 'Phreaks, worms, great breaches, ransomware and state operations.',
     alt: 'Main page of the History of Hacking quiz',
   },
+  {
+    id: 'web-exploitation', menu: 'Web exploitation', title: 'Web exploitation quiz',
+    text: 'SSRF, request smuggling, cache attacks, deserialization, races, OAuth, JWT and API flaws.',
+    alt: 'Main page of the web exploitation quiz',
+  },
 ];
 const sections = [
   {
