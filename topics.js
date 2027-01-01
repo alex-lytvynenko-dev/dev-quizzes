@@ -257,6 +257,11 @@ const hacking = [
     text: 'Prompt injection, agents and tools, jailbreaks, poisoning, data leaks and the model supply chain.',
     alt: 'Main page of the attacks on AI quiz',
   },
+  {
+    id: 'crypto', menu: 'Cryptography attacks', title: 'Cryptography attacks quiz',
+    text: 'Padding oracles, nonce reuse, length extension, downgrades, side channels and post-quantum cryptography.',
+    alt: 'Main page of the cryptography attacks quiz',
+  },
 ];
 const sections = [
   {
