@@ -282,6 +282,11 @@ const hacking = [
     text: 'IAM escalation, metadata theft, storage, container escape and Kubernetes.',
     alt: 'Main page of the cloud attacks quiz',
   },
+  {
+    id: 'binexp', menu: 'Binary exploitation', title: 'Binary exploitation quiz',
+    text: 'Memory corruption, mitigations, fuzzing and reverse engineering.',
+    alt: 'Main page of the binary exploitation quiz',
+  },
 ];
 const sections = [
   {
