@@ -39,9 +39,11 @@
 .eks .hero .btn:not(.ghost) { color: #17150f; }
 .eks .hero .k { color: #ff9d92; }
 
-/* Fuse: the links to the basics above an advanced quiz (fuse.js) */
-.hero.hero-fuse { padding-top: 16px; }
-.fuse { width: min(100% - 40px, 1040px); margin: 0 auto 24px; }
+/* Fuse: the links to the basics of an advanced quiz, under the code on the right (fuse.js) */
+.hero.hero-fuse .wrap { align-items: start; row-gap: 40px; }
+.hero .side { min-width: 0; }
+.hero .side pre { margin: 0; }
+.fuse { max-width: 472px; margin-top: 28px; }
 .fuse svg { display: block; width: 100%; height: auto; overflow: visible; }
 .fuse .fuse-narrow { display: none; }
 .fuse a { text-decoration: none; }
@@ -51,11 +53,10 @@
 .fuse-name { opacity: 0; }
 .fuse a:hover .fuse-name, .fuse a:focus-visible .fuse-name { opacity: 1; }
 @media (hover: none) { .fuse-name { opacity: 1; } }
-/* A tablet shows the wide drawing scaled down, so its names need to be larger. */
-@media (hover: none) and (max-width: 900px) { .fuse-name { font-size: 18px; } }
+/* One column: the code is hidden and the drawing is the last thing in the colored area. */
+@media (max-width: 820px) { .hero.hero-fuse { padding-bottom: 36px; } .fuse { margin-top: 0; } }
 @media (max-width: 600px) {
-  /* The same right margin as the rest of the page; the card runs off the left edge. */
-  .fuse { width: min(100% - 40px, 440px); margin: 0 20px 24px auto; }
+  .fuse { max-width: 440px; }
   .fuse .fuse-wide { display: none; }
   .fuse .fuse-narrow { display: block; }
 }

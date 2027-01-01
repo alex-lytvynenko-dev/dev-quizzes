@@ -1,5 +1,5 @@
 // The links from an advanced quiz to the basic quizzes it builds on, drawn as lines of powder from a
-// card to a firework each. The line of the next basic to learn is lit; a finished one is burnt out.
+// playing card to a firework each. The line of the next basic to learn is lit; a finished one is burnt out.
 // A still picture, all our own drawing. An advanced quiz names its basics in site.js:
 //   basics: [{ id: 'docker', name: 'Docker' }, …]   two to six of them; `pass` if it is not 16
 // The drawing is made from fixed numbers, so it is the same each time. No style attributes: the
@@ -115,15 +115,27 @@ function spark(x, y, r) {
   return `${rays}<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.28)}" fill="#fff"/>`;
 }
 
-function card(p, narrow, cx, cy, w, h) {
-  const x = cx - w / 2, y = cy - h / 2;
-  const chip = (cardX, cardY, s) => `<svg x="${f(cardX)}" y="${f(cardY)}" width="${s}" height="${f((s * 36) / 46)}" viewBox="0 0 46 36"><rect width="46" height="36" rx="6" fill="#e8d9a0"/><path d="M0 12H15M0 24H15M31 12H46M31 24H46M15 0V36M31 0V36M15 18H31" fill="none" stroke="#8a7530" stroke-width="1.6"/></svg>`;
-  const word = `font-size="${narrow ? 11.5 : 12.5}" font-weight="700" letter-spacing="${narrow ? 2.5 : 3}" fill="${CREAM}" ${FONT}`;
-  // On a phone most of the card is off the screen, so what it shows is along its right edge.
-  const face = narrow
-    ? `${chip(x + w - 36, y + 14, 27)}<path d="${SPADE}" transform="translate(${f(x + w - 22)} ${f(y + 54)}) scale(.17)" fill="${CREAM}"/><text transform="translate(${f(x + w - 16)} ${f(y + h - 14)}) rotate(-90)" ${word}>BASICS</text>`
-    : `${chip(x + 13, y + 16, 32)}<path d="${SPADE}" transform="translate(${f(cx)} ${f(cy + 6)}) scale(.4)" fill="${CREAM}"/><text x="${f(x + 13)}" y="${f(y + h - 14)}" ${word}>BASICS</text>`;
-  return `<g aria-hidden="true" transform="rotate(-8 ${f(cx)} ${f(cy)})" filter="url(#${p}lift)"><rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="9" fill="${BLACK}" stroke="${GOLD}" stroke-width="1.2"/>${face}</g>`;
+// An ace of spades, the lowest card and the highest: the index in two corners, one large spade that
+// is a bomb with a lit fuse, and BASICS on a banner, where a deck prints its maker. Drawn 140 by 196
+// and scaled to fit.
+const ACE = 'M-1.6 0H1.6L7.4 22.4L9.2 23V24H1.2V23L3.8 22.4L2.2 16.4H-3.4L-5 22.4L-3 23V24H-8.8V23L-6.8 22.4ZM-.8 6.4L-2.8 14.4H1.7Z';
+const stroke = (d, color, width) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const mirrored = (marks) => `${marks}<g transform="scale(-1 1)">${marks}</g>`;
+// The spark at the end of the fuse on the card, darker than the lit line's so that it shows on ivory.
+const cardSpark = () => [0, 45, 90, 135, 180, 225, 270, 315].map((a, i) => `<path d="M0 0V-${i % 2 ? 6 : 10}" transform="rotate(${a})" stroke="${i % 2 ? BLACK : '#e09a12'}" stroke-width="2.6" stroke-linecap="round"/>`).join('') + '<circle r="3" fill="#ffd12e"/>';
+function bomb() {
+  const fuse = stroke('M0-45C0-56 10-61 17-55C22-50 18-45 14-48', BLACK, 3.4) + `<g transform="translate(25 -58)">${cardSpark()}</g>` + stroke('M17-55L21-57', BLACK, 3.4);
+  return `<g transform="translate(0 -4) scale(.86)"><path d="${SPADE}" fill="${BLACK}"/>${stroke('M-32 16C-33 1-24-9-13-20', CREAM, 5.5)}`
+    + mirrored(stroke('M22 16C28 12 34 17 32 23C30 28 24 27 26 23', CREAM, 2.4))
+    + `<path d="M-9-30L-5-40H5L9-30Q0-26-9-30Z" fill="${GOLD}"/><g transform="translate(0 -45) scale(1.34) translate(0 45)">${fuse}</g></g>`;
+}
+const banner = () => mirrored(`<path d="M29 46L42 49L36 55L42 62L29 61Z" fill="${CREAM}" stroke="${BLACK}" stroke-width="1.8" stroke-linejoin="round"/>`)
+  + `<path d="M-34 37Q0 32 34 37V61Q0 56-34 61Z" fill="${CREAM}" stroke="${BLACK}" stroke-width="1.9" stroke-linejoin="round"/>`
+  + `<text x="1" y="50.5" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing="2" fill="${BLACK}" ${FONT}>BASICS</text>`;
+function card(p, cx, cy, w) {
+  const index = `<g transform="translate(-55 -90)"><path d="${ACE}" fill="${BLACK}" fill-rule="evenodd"/><path d="${SPADE}" transform="translate(0 34) scale(0.15)" fill="${BLACK}"/></g>`;
+  const face = `${index}<g transform="rotate(180)">${index}</g>${bomb()}${banner()}`;
+  return `<g aria-hidden="true" transform="translate(${f(cx)} ${f(cy)}) rotate(-8) scale(${Math.round((w / 140) * 1000) / 1000})" filter="url(#${p}lift)"><rect x="-70" y="-98" width="140" height="196" rx="10" fill="${CREAM}" stroke="#c9bd9c" stroke-width="1.2"/>${face}</g>`;
 }
 
 function defs(p) {
@@ -138,27 +150,29 @@ function defs(p) {
     + `${blur('blur', 2.2)}${blur('crest', 1)}<filter id="${p}lift" ${box}>${shadow(6, 4, 0.5)}</filter><filter id="${p}spent" ${box}>${charred}${shadow(4, 3, 0.45)}</filter></defs>`;
 }
 
-// One drawing: wide for a desktop, narrow for a phone, where the names always show.
+// One drawing: wide for a column beside the text, narrow for a phone, where the names always show.
 function drawing(basics, done, narrow) {
   const p = narrow ? 'fn-' : 'fw-';
   const n = basics.length;
-  const width = narrow ? 360 : 1040, gap = narrow ? 46 : 50, size = narrow ? 42 : 48;
+  const width = narrow ? 360 : 472, gap = narrow ? 46 : 42, size = narrow ? 42 : 34;
   // On a phone the longest name ends exactly on the page's right margin, whatever the font.
   const longest = Math.max(...basics.map((b) => b.name.length));
   const nameWidth = longest * 8.5;
-  const ox = narrow ? width - nameWidth - size / 2 - 6 : 1012;
-  const cardHeight = Math.max(150, Math.min(230, (n - 1) * gap + 46));
-  const height = Math.max((n - 1) * gap + 66, cardHeight + 16);
+  const ox = narrow ? width - nameWidth - size / 2 - 6 : width - size / 2 - 2;
+  const cardHeight = narrow ? Math.max(150, (n - 1) * gap + 12) : Math.max(140, Math.min(200, (n - 1) * gap + 20));
+  const height = Math.max((n - 1) * gap + (narrow ? 66 : 36), cardHeight + 16);
   const top = (height - (n - 1) * gap) / 2;
-  const cardWidth = cardHeight / 1.586, turn = (-8 * Math.PI) / 180, cx = narrow ? -2 : cardWidth / 2 + 12, cy = height / 2;
+  const cardWidth = cardHeight / 1.4, turn = (-8 * Math.PI) / 180, cy = height / 2;
+  // The tilted card's leftmost corner stays just inside the drawing, so it sits on the page's margin.
+  const cx = (cardWidth / 2) * Math.cos(turn) - (cardHeight / 2) * Math.sin(turn);
   // x of the card's right edge at height y
   const edge = (y) => cx + (cardWidth / 2) * Math.cos(turn) - ((y - cy - (cardWidth / 2) * Math.sin(turn)) / Math.cos(turn)) * Math.sin(turn);
-  const heavy = narrow ? [10, 9, 11, 9] : [13.5, 11.5, 14, 11], from = narrow ? [-2, 1, -1, 2] : [-3, 1.5, -1.5, 3];
+  const heavy = narrow ? [10, 9, 11, 9] : [10.5, 9, 11, 9], from = narrow ? [-2, 1, -1, 2] : [-3, 1.5, -1.5, 3];
   const next = basics.find((b) => !done.includes(b.id));
   let lines = '', over = '';
   basics.forEach((basic, k) => {
     const y = top + k * gap, y0 = y + from[k % 4];
-    const x0 = edge(y0) + (narrow ? 7 : 8), x1 = ox - size / 2 - (narrow ? 6 : 8);
+    const x0 = edge(y0) + 11, x1 = ox - size / 2 - (narrow ? 6 : 8);
     const rnd = random(1009 + k * 7919);
     const spent = done.includes(basic.id), lit = basic === next;
     // How far along the line has burnt.
@@ -171,15 +185,15 @@ function drawing(basics, done, narrow) {
     const name = escapeHtml(basic.name);
     const label = narrow
       ? `<text x="${f(ox + size / 2 + 6)}" y="${f(y + 4)}" font-size="11.5" letter-spacing=".8" font-weight="700" fill="${CREAM}"${basic.name.length === longest ? ` textLength="${nameWidth}" lengthAdjust="spacingAndGlyphs"` : ''} ${FONT}>${name.toUpperCase()}</text>`
-      : `<text class="fuse-name" x="${ox - 34}" y="${f(y - 14)}" text-anchor="end" font-size="14" font-weight="800" letter-spacing="3" fill="#ffe8b0" ${FONT}>${name.toUpperCase()}</text>`;
+      : `<text class="fuse-name" x="${ox - size / 2 - 10}" y="${f(y - 14)}" text-anchor="end" font-size="14" font-weight="800" letter-spacing="3" fill="#ffe8b0" ${FONT}>${name.toUpperCase()}</text>`;
     const firework = (fireworks[basic.id] ?? anyRocket)(p, spent);
     const state = spent ? 'finished' : lit ? 'not finished, the next one to learn' : 'not finished';
     lines += `<a href="/${basic.id}/" aria-label="${name} quiz, ${state}"><rect class="fuse-ring" x="${f(x0 - 12)}" y="${f(y - gap / 2 + 1)}" width="${f((narrow ? width : ox + size / 2 + 4) - x0 + 12)}" height="${gap - 2}" rx="8"/>`
       + `${trail}${rest}<g transform="translate(${ox} ${f(y)}) scale(${size / 100})"><g filter="url(#${p}${spent ? 'spent' : 'lift'})">${firework}</g></g>${label}</a>`;
     if (spent) over += `<path d="M${ox - 4} ${f(y - 15)}c-7-5 6-8 0-9" fill="none" stroke="#e8e2d4" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>`;
-    if (lit) over += `<ellipse cx="${f(x)}" cy="${f(yx)}" rx="${narrow ? 31 : 37}" ry="${narrow ? 21 : 25}" fill="url(#${p}glow)"/>${spark(x, yx, narrow ? 13 : 17)}`;
+    if (lit) over += `<ellipse cx="${f(x)}" cy="${f(yx)}" rx="${30}" ry="${20}" fill="url(#${p}glow)"/>${spark(x, yx, 13)}`;
   });
-  return `<svg class="fuse-${narrow ? 'narrow' : 'wide'}" viewBox="0 0 ${width} ${f(height)}" width="${width}" height="${f(height)}">${defs(p)}${lines}${card(p, narrow, cx, cy, cardWidth, cardHeight)}<g aria-hidden="true" pointer-events="none">${over}</g></svg>`;
+  return `<svg class="fuse-${narrow ? 'narrow' : 'wide'}" viewBox="0 0 ${width} ${f(height)}" width="${width}" height="${f(height)}">${defs(p)}${lines}${card(p, cx, cy, cardWidth)}<g aria-hidden="true" pointer-events="none">${over}</g></svg>`;
 }
 
 // `done` lists the ids of the basics whose final test has been passed.

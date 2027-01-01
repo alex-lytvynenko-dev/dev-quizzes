@@ -36,14 +36,14 @@ export function homeHtml({ best = {}, marks = {}, solved = {}, done: basicsDone 
     return `<li class="${cls}"><a href="${base}/${s.id}/"><div><h3>${s.name}</h3><p>${s.summary}</p></div>${status ? `<span class="score">${status}</span>` : ''}</a></li>`;
   };
   return `
-    <section class="hero${site.basics ? ' hero-fuse' : ''}">${site.basics ? fuseHtml(site.basics, basicsDone) : ''}<div class="wrap"><div>
+    <section class="hero${site.basics ? ' hero-fuse' : ''}"><div class="wrap"><div>
       <h1>${site.title}</h1>
       <p>${`${say('Read a recap, then answer {0} questions, picked at random each time.', QUIZ_LENGTH)} ${site.intro}`.replace('。 ', '。')}</p>
       ${next ? `<a class="btn" href="${base}/${next.id}/">${started ? say('Continue with {0}', next.name) : say('Start with {0}', next.name)}</a>` : !finished ? `<p><strong>${say('You passed every stage. Ready for the final test?')}</strong></p><a class="btn" href="${base}/final/">${say('Go to the final test')}</a>`
         : `<strong>${extra ? say('You passed the quiz. Well done!') : say('You passed everything. Well done!')}</strong>`}
       ${extra && finished ? `<p><a class="btn" href="${base}/${extra.id}/">${say('Optional: {0}', extra.name)}</a></p>` : ''}
       ${missed ? `<a class="btn ghost" href="${base}/mistakes/">${say('Practice my mistakes')} (${missed})</a>` : ''}</div>
-      <pre aria-hidden="true"><code>${highlight(site.sample.code, site.sample.lang)}</code></pre>
+      ${site.basics ? '<div class="side">' : ''}<pre aria-hidden="true"><code>${highlight(site.sample.code, site.sample.lang)}</code></pre>${site.basics ? `${fuseHtml(site.basics, basicsDone)}</div>` : ''}
     </div></section>
     ${site.parts.map((p) => `<section class="part wrap"><h2>${p.name}</h2><p>${p.summary}</p><ol class="stairs">${p.stages.map(stair).join('')}</ol></section>`).join('')}
     <section class="part wrap"><h2>${finalTest.name}</h2><p>${finalTest.stages.length === stages.length ? say('{0} questions from all stages. You pass with {1}.', finalTest.length, finalTest.pass) : say('{0} questions from the first {2} stages. You pass with {1}.', finalTest.length, finalTest.pass, finalTest.stages.length)}</p>
