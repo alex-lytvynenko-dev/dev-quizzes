@@ -232,6 +232,11 @@ const hacking = [
     text: 'OSINT, DNS, certificate logs, port scanning, attack surface and what gives a scan away.',
     alt: 'Main page of the reconnaissance quiz',
   },
+  {
+    id: 'malware', menu: 'Malware and ransomware', title: 'Advanced malware and ransomware quiz',
+    text: 'Families, static and dynamic analysis, indicators, response and recovery.',
+    alt: 'Main page of the advanced malware and ransomware quiz',
+  },
 ];
 const sections = [
   {
