@@ -219,6 +219,13 @@ const aws = [
     alt: 'Main page of the advanced EKS quiz',
   },
 ];
+const architecture = [
+  {
+    id: 'architecture', menu: 'Software architecture', title: 'Advanced software architecture quiz',
+    text: 'Monoliths and microservices, domain boundaries, events, sagas and technical debt.',
+    alt: 'Main page of the advanced software architecture quiz',
+  },
+];
 const sections = [
   {
     id: 'aws',
@@ -228,6 +235,15 @@ const sections = [
     description: 'Advanced quizzes on Amazon Web Services, starting with Amazon EKS. Free, in your browser, no account.',
     quizzes: aws,
   },
+  {
+    id: 'architecture',
+    name: 'Architecture',
+    color: '#1c6b45', // of its chip
+    long: 'Boundaries, events and debt',
+    search: 'Advanced software architecture',
+    description: 'Advanced quizzes on software architecture: monoliths and microservices, domains, events and debt. Free, in your browser, no account.',
+    quizzes: architecture,
+  },
 ];
 export const joker = {
   id: 'advanced',
@@ -235,7 +251,7 @@ export const joker = {
   title: 'The Docs Are Not Enough',
   name: 'Licence to guess.',
   search: 'Advanced topics',
-  description: 'Advanced topics for after the basics, starting with AWS: a long quiz on Amazon EKS. Free, in your browser, no account.',
+  description: 'Advanced topics for after the basics: long quizzes on Amazon EKS and software architecture. Free, in your browser, no account.',
   about: 'We\'ve been expecting you. Just not this early.',
   sections,
   quizzes: sections.flatMap((s) => s.quizzes),

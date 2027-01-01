@@ -31,8 +31,18 @@ const sectionOf = (topic, name) => topic.sections?.find((s) => s.quizzes.some((q
 const upLinks = (topic, section, code, say) => [[`${base(code)}/${topic.id}/`, say(topic.title)], ...(section ? [[`${base(code)}/${topic.id}/${section.id}/`, section.name]] : [])]
   .map(([href, text]) => `<a class="up" href="${href}">${escapeHtml(text)}</a>&nbsp;<span aria-hidden="true">/</span> `).join('');
 
-// A casino chip, our own drawing: eight marks on the rim, and the name in the middle.
-const casinoChip = (name) => `<svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="98" fill="#a3142a"/><circle r="85" fill="none" stroke="#fbf7ec" stroke-width="26" stroke-dasharray="30 36.76" stroke-dashoffset="15"/><circle r="70" fill="#a3142a" stroke="#ffd12e" stroke-width="4"/><circle r="59" fill="#fbf7ec"/><circle r="51" fill="none" stroke="#a3142a" stroke-width="2.5" stroke-dasharray="5 7.46"/><text y="14" text-anchor="middle" font-size="40" font-weight="800" fill="#17150f">${escapeHtml(name)}</text></svg>`;
+// A casino chip, our own drawing: eight marks on the rim, and the name in the middle. A long name
+// runs around a circle inside, centred on the top, with a smaller ring in the middle.
+const casinoChip = (name, color = '#a3142a') => {
+  const ring = (r) => `<circle r="${r}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="5 7.46"/>`;
+  const label = (more, text) => `<text ${more} text-anchor="middle" font-weight="800" fill="#17150f">${text}</text>`;
+  const id = `arc-${name.toLowerCase().replace(/\W+/g, '-')}`;
+  const middle = name.length > 4
+    // The path starts at the bottom and goes clockwise, so halfway along it is the top.
+    ? `${ring(23)}<path id="${id}" d="M0 38A38 38 0 1 1 0-38A38 38 0 1 1 0 38" fill="none"/>${label('font-size="22"', `<textPath href="#${id}" startOffset="50%" textLength="164" lengthAdjust="spacingAndGlyphs">${escapeHtml(name)}</textPath>`)}`
+    : `${ring(51)}${label('y="14" font-size="40"', escapeHtml(name))}`;
+  return `<svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="98" fill="${color}"/><circle r="85" fill="none" stroke="#fbf7ec" stroke-width="26" stroke-dasharray="30 36.76" stroke-dashoffset="15"/><circle r="70" fill="${color}" stroke="#ffd12e" stroke-width="4"/><circle r="59" fill="#fbf7ec"/>${middle}</svg>`;
+};
 
 // The "Quizzes" menu in a quiz's header: the other quizzes under their topics.
 const quizMenu = (current, code, say) => {
@@ -361,13 +371,13 @@ for (const { code } of languages) {
     up: '', title: escapeHtml(say(joker.title)), name: escapeHtml(say(joker.name)), search: escapeHtml(say(joker.search)), description: escapeHtml(say(joker.description)),
     robots: '', about: '',
     // Alex's line stays right under the title, as large as it was when the page had nothing else.
-    quizzes: `<p class="empty">${escapeHtml(say(joker.about))}</p><ul class="subtopics">${joker.sections.map((s) => `<li><a href="${base(code)}/${joker.id}/${s.id}/" aria-label="${escapeHtml(s.name)}">${casinoChip(s.name)}</a></li>`).join('')}</ul>`,
+    quizzes: `<p class="empty">${escapeHtml(say(joker.about))}</p><ul class="subtopics">${joker.sections.map((s) => `<li><a href="${base(code)}/${joker.id}/${s.id}/" aria-label="${escapeHtml(s.name)}">${casinoChip(s.name, s.color)}</a></li>`).join('')}</ul>`,
     data: jsonLd([organization, breadcrumbs([['keeplearning.dev', home], [say(joker.search), `${start}${base(code)}/${joker.id}/`]])]),
   });
   for (const s of joker.sections) {
     write(`/${joker.id}/${s.id}/`, topicPage, {
       up: `<span class="up"><span aria-hidden="true">/</span> <a href="${base(code)}/${joker.id}/">${escapeHtml(say(joker.title))}</a></span>`,
-      title: escapeHtml(s.name), name: escapeHtml(s.long), search: escapeHtml(say(s.search)), description: escapeHtml(say(s.description)),
+      title: escapeHtml(s.name), name: escapeHtml(say(s.long)), search: escapeHtml(say(s.search)), description: escapeHtml(say(s.description)),
       robots: '', about: '', quizzes: quizCards(s.quizzes, code, say),
       data: jsonLd([organization, breadcrumbs([['keeplearning.dev', home], [say(joker.search), `${start}${base(code)}/${joker.id}/`], [s.name, `${start}${base(code)}/${joker.id}/${s.id}/`]])]),
     });
