@@ -77,7 +77,11 @@ footer .contact { margin-top: 20px; }
 /* The Hacking deck: a chip that opens, and playing cards. A card lies face down until its subject has
    a quiz. */
 .subtopics a:has(.openchip) { box-shadow: none; }
-.subtopics a:has(.openchip):hover { box-shadow: 0 0 0 3px var(--ink); }
+.subtopics a:has(.openchip):hover { box-shadow: none; }
+/* its rings follow the base and the lid; the clear outline shows where colours are forced */
+.subtopics a:has(.openchip):focus-visible { outline-color: transparent; }
+.openchip .ring { fill: var(--ink); opacity: 0; }
+.subtopics a:hover .ring.near, .subtopics a:focus-visible .ring.far { opacity: 1; }
 .subtopics .openchip { overflow: visible; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .28)); }
 .openchip .lid { filter: drop-shadow(-6px 8px 5px rgb(0 0 0 / .55)); }
 .deck { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 18px; margin-top: clamp(32px, 4vw, 56px); padding: 0; list-style: none; }

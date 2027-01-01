@@ -76,7 +76,14 @@ export const cardSvg = (key) => {
 };
 export const backSvg = (key) => backFace(deck.findIndex((c) => c.key === key));
 
-export const hackingChip = () => `<svg class="openchip" viewBox="-100 -100 200 200" aria-hidden="true">${DEFS.replace(/id="/g, 'id="hk-')}<g transform="translate(-11 11)"><circle r="92" fill="${ink}" stroke="#8d8a80" stroke-width="2"/><circle r="84" fill="url(#hk-rd)"/><g transform="translate(-50 50) rotate(45)"><circle cx="-24" r="10" fill="none" stroke="${lb}" stroke-width="8"/><path d="M-14 0H32M19 0V12M29 0V9" stroke="${lb}" stroke-width="8" fill="none"/></g></g>
+// The opened chip is not round, so its hover and focus rings are drawn to its shape (learn/home.css):
+// the base and the lid grown by `to`, less the two grown by `from`.
+const ring = (name, from, to) => {
+  const shape = (more, fill) => `<circle cx="-11" cy="11" r="${93 + more}" fill="${fill}"/><circle cx="10" cy="-10" r="${89.2 + more}" fill="${fill}"/>`;
+  return `<mask id="hk-${name}" maskUnits="userSpaceOnUse" x="-130" y="-130" width="260" height="260">${shape(to, '#fff')}${shape(from, '#000')}</mask><rect class="ring ${name}" x="-130" y="-130" width="260" height="260" mask="url(#hk-${name})"/>`;
+};
+
+export const hackingChip = () => `<svg class="openchip" viewBox="-100 -100 200 200" aria-hidden="true">${DEFS.replace(/id="/g, 'id="hk-')}${ring('near', 0, 3.2)}${ring('far', 8.4, 11.6)}<g transform="translate(-11 11)"><circle r="92" fill="${ink}" stroke="#8d8a80" stroke-width="2"/><circle r="84" fill="url(#hk-rd)"/><g transform="translate(-50 50) rotate(45)"><circle cx="-24" r="10" fill="none" stroke="${lb}" stroke-width="8"/><path d="M-14 0H32M19 0V12M29 0V9" stroke="${lb}" stroke-width="8" fill="none"/></g></g>
 <g transform="translate(10 -10)" class="lid">${chip(0,0,91,'#25231c',text(0,9,27,'Hacking'))}<circle r="63.7" fill="none" stroke="#ffd12e" stroke-width="3.6"/></g></svg>`;
 
 // The deck on /advanced/hacking/. `live` maps a card's key to its quiz's address; the others lie
