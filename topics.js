@@ -287,6 +287,11 @@ const hacking = [
     text: 'Memory corruption, mitigations, fuzzing and reverse engineering.',
     alt: 'Main page of the binary exploitation quiz',
   },
+  {
+    id: 'hacking-history', menu: 'History of Hacking', title: 'History of Hacking quiz',
+    text: 'Phreaks, worms, great breaches, ransomware and state operations.',
+    alt: 'Main page of the History of Hacking quiz',
+  },
 ];
 const sections = [
   {
