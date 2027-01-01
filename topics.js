@@ -277,6 +277,11 @@ const hacking = [
     text: 'ARP, DHCP, BGP hijacks, DNS, TLS interception, Wi-Fi, VPNs, edge devices and denial of service.',
     alt: 'Main page of the network attacks quiz',
   },
+  {
+    id: 'cloud-attacks', menu: 'Cloud attacks', title: 'Cloud attacks quiz',
+    text: 'IAM escalation, metadata theft, storage, container escape and Kubernetes.',
+    alt: 'Main page of the cloud attacks quiz',
+  },
 ];
 const sections = [
   {
