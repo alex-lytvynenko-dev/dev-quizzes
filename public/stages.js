@@ -6,14 +6,13 @@ export const QUIZ_LENGTH = 10;
 
 const slug = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-// A stage sets `ids` where another quiz already has its id, as question ids are unique across quizzes.
 // Puts each stage together: lessons, hands-on tasks, its first ten questions and the pool.
 export const stages = site.parts.flatMap((part) => part.stages);
 for (const part of site.parts) for (const stage of part.stages) stage.optional = part.optional;
 for (const stage of stages) {
   stage.lesson = site.lessons[stage.id];
   stage.tasks = site.tasks[stage.id];
-  stage.questions.push(...(site.pool[stage.id] ?? []).map((q, i) => ({ id: `${stage.ids ?? stage.id}-${i + 1}`, ...q })));
+  stage.questions.push(...(site.pool[stage.id] ?? []).map((q, i) => ({ id: `${stage.id}-${i + 1}`, ...q })));
   for (const q of stage.questions) Object.assign(q, { lang: stage.lang, stage });
   // cards.json says which questions belong to which lesson card.
   const byId = new Map(stage.questions.map((q) => [q.id, q]));

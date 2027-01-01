@@ -219,24 +219,6 @@ const aws = [
     alt: 'Main page of the advanced EKS quiz',
   },
 ];
-// Each observability quiz adds its entry here.
-const observability = [
-  {
-    id: 'prometheus', menu: 'Prometheus', title: 'Advanced Prometheus quiz',
-    text: 'Scraping, PromQL, histograms, cardinality and scale, with queries that run in your browser.',
-    alt: 'Main page of the advanced Prometheus quiz',
-  },
-  {
-    id: 'otel', menu: 'OpenTelemetry', title: 'Advanced OpenTelemetry quiz',
-    text: 'Traces, metrics, logs, SDKs, the Collector and where the data goes missing.',
-    alt: 'Main page of the advanced OpenTelemetry quiz',
-  },
-  {
-    id: 'alerting', menu: 'Alerts', title: 'Advanced alerts and SLOs quiz',
-    text: 'Error budgets, burn rates, alert rules, routing and what may wake you.',
-    alt: 'Main page of the advanced alerts and SLOs quiz',
-  },
-];
 const sections = [
   {
     id: 'aws',
@@ -246,15 +228,6 @@ const sections = [
     description: 'Advanced quizzes on Amazon Web Services, starting with Amazon EKS. Free, in your browser, no account.',
     quizzes: aws,
   },
-  {
-    id: 'observability',
-    name: 'Observability',
-    color: '#1f4a8a', // of its chip
-    long: 'Metrics, traces and alerts',
-    search: 'Advanced observability topics',
-    description: 'Advanced quizzes on observability: Prometheus and PromQL, OpenTelemetry, alerts and SLOs. Free, in your browser, no account.',
-    quizzes: observability,
-  },
 ];
 export const joker = {
   id: 'advanced',
@@ -262,7 +235,7 @@ export const joker = {
   title: 'The Docs Are Not Enough',
   name: 'Licence to guess.',
   search: 'Advanced topics',
-  description: 'Advanced topics for after the basics: long quizzes on AWS and on observability. Free, in your browser, no account.',
+  description: 'Advanced topics for after the basics, starting with AWS: a long quiz on Amazon EKS. Free, in your browser, no account.',
   about: 'We\'ve been expecting you. Just not this early.',
   sections,
   quizzes: sections.flatMap((s) => s.quizzes),

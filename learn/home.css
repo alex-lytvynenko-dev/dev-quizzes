@@ -43,7 +43,7 @@ h1 { font-size: clamp(38px, 5vw, 60px); line-height: 1.05; letter-spacing: -0.02
 .panel-advanced { color: #fbf7ec; }
 .empty { margin-top: clamp(28px, 4vw, 52px); max-width: 48ch; font-size: 20px; }
 /* Subtopics are casino chips, smaller than a topic's credit card. */
-.subtopics { display: flex; flex-wrap: wrap; gap: clamp(20px, 3vw, 44px); margin-top: clamp(32px, 4vw, 56px); padding: 0; list-style: none; }
+.subtopics { display: flex; flex-wrap: wrap; gap: clamp(24px, 3vw, 44px); margin-top: clamp(32px, 4vw, 56px); padding: 0; list-style: none; }
 .subtopics a { display: block; width: clamp(150px, 16vw, 200px); border-radius: 50%; box-shadow: 0 10px 24px rgb(0 0 0 / .28); }
 .subtopics svg { display: block; width: 100%; height: auto; font-family: inherit; }
 .subtopics a:hover { box-shadow: 0 0 0 3px var(--ink); }
