@@ -33,6 +33,11 @@
 .helm { --brand: #e6d37a; }
 .ai-basics { --brand: #f2c38f; }
 .ai-agents { --brand: #5fe0d4; }
+/* The advanced quizzes take the color of the joker card. */
+.eks { --brand: #a3142a; --on-brand: #fbf7ec; }
+.eks .stairs { --step: clamp(5px, 2.2vw, 26px); }
+.eks .hero .btn:not(.ghost) { color: #17150f; }
+.eks .hero .k { color: #ff9d92; }
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -125,6 +130,10 @@ body:has(.page)::before { opacity: .45; } /* long reading: lessons and tasks */
 .stairs li:nth-child(3) { margin-left: calc(var(--step) * 2); }
 .stairs li:nth-child(4) { margin-left: calc(var(--step) * 3); }
 .stairs li:nth-child(5) { margin-left: calc(var(--step) * 4); }
+.stairs li:nth-child(6) { margin-left: calc(var(--step) * 5); }
+.stairs li:nth-child(7) { margin-left: calc(var(--step) * 6); }
+.stairs li:nth-child(8) { margin-left: calc(var(--step) * 7); }
+.stairs li:nth-child(9) { margin-left: calc(var(--step) * 8); }
 .stairs a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; text-decoration: none; border-radius: 0 10px 10px 0; }
 .stairs a:hover { background: var(--code-bg); }
 .stairs h3 { font-size: 21px; }

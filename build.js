@@ -54,19 +54,20 @@ const topicCards = (code, say) => {
           </div>
         </div>
 `;
+  const chips = (t) => `<div class="chips">${t.quizzes.map((q) => `<a href="/${q.id}${base(code)}/">${escapeHtml(q.card ?? q.menu)}</a>`).join(' ')}</div>`;
   return `<div class="sites">
-${shownTopics.map((t, i) => card(t, Object.keys(suits)[i % 4], `<div class="chips">${t.quizzes.map((q) => `<a href="/${q.id}${base(code)}/">${escapeHtml(q.card ?? q.menu)}</a>`).join(' ')}</div>`)).join('')}${card(joker, 'joker', '<div class="chips" aria-hidden="true"><span>???</span></div>')}      </div>`;
+${shownTopics.filter((t) => t !== joker).map((t, i) => card(t, Object.keys(suits)[i % 4], chips(t))).join('')}${card(joker, 'joker', chips(joker))}      </div>`;
 };
 
 // The cards on a topic's page, in a good order to take the quizzes in.
-const quizCards = (topic, code, say) => {
+const quizCards = (quizzes, code, say) => {
   const text = (t) => escapeHtml(say(t));
   return `<div class="sites">
-${topic.quizzes.map((q) => `        <a class="site quiz" href="/${q.id}${base(code)}/">
+${quizzes.map((q) => `        <a class="site quiz" href="/${q.id}${base(code)}/">
           <img src="${base(code)}/thumbnails/${q.id}.webp" width="1800" height="860" alt="${text(q.alt)}">
           <div class="caption">
             <h2>${text(q.title)}</h2>
-            <p>${text(q.text)}</p>
+            <p>${text(q.text)}${code !== 'en' && englishOnly.has(q.id) ? ` <strong>${text('This quiz is available only in English.')}</strong>` : ''}</p>
           </div>
         </a>
 `).join('')}      </div>`;
@@ -96,6 +97,41 @@ const feedback = (say) => {
   };
 };
 rmSync('dist', { recursive: true, force: true });
+
+// Quizzes that are written in English only (`englishOnly` in their site.js), filled in as they are built.
+const englishOnly = new Set();
+
+// What such a quiz shows in the other languages: a page that says so, in that language.
+function buildNotice(name, code, site) {
+  const dir = `dist/${name}${base(code)}`;
+  const say = (text) => dictionary(code, 'learn')[text] ?? text;
+  const topic = shownTopics.find((t) => t.quizzes.some((q) => q.id === name));
+  const topicPath = `${base(code)}/${topic.id}/`;
+  const contact = feedback(say);
+  const title = `${site.name} | ${site.name}`;
+  const values = {
+    class: name, name: site.name, color: site.color, title, description: say('This quiz is available only in English.'), lang: tagOf(code),
+    url: `${site.url}${base(code)}/`, site: `/${name}`, image: `${site.url}/preview.png`,
+    prefix: `/${name}${base(code)}`, hub: `${base(code)}/`, robots: 'noindex', noscript: '',
+  };
+  const content = `<div class="narrow page"><h1 lang="en">${escapeHtml(site.name)}</h1><p class="lead">${escapeHtml(say('This quiz is available only in English.'))}</p><div class="row page-actions"><a class="btn main" href="/${name}/" hreflang="en">${escapeHtml(say('Open the quiz in English'))}</a><a class="btn" href="${topicPath}">${escapeHtml(say(topic.title))}</a></div></div>`;
+  const html = template
+    .replace(/\{\{(\w+)\}\}/g, (_, key) => escapeHtml(values[key]))
+    // Nothing on this page needs the quiz.
+    .replace(/<script type="module"[^>]*><\/script>\n/, '')
+    .replace(/<noscript>.*?<\/noscript>/, '')
+    .replace('<!-- alternates -->\n', '')
+    .replace('<!-- locales -->', () => ogLocales(code).split('\n')[0])
+    .replace('<!-- data -->\n', '')
+    .replace('<!-- topic -->', () => `<a class="up" href="${topicPath}">${escapeHtml(say(topic.title))}</a>&nbsp;<span aria-hidden="true">/</span> `)
+    .replace('<!-- quizzes -->', () => quizMenu(name, code, say))
+    .replace('<!-- menu -->', () => languageMenu(code, '/', say('Language'), `/${name}`))
+    .replace('<!-- content -->', () => content)
+    .replace('<!-- feedback -->', () => contact.link)
+    .replace('<!-- feedback box -->', () => contact.box);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(`${dir}/index.html`, html);
+}
 
 async function buildSite(name, code) {
   const root = `dist/${name}`;
@@ -173,6 +209,8 @@ async function buildSite(name, code) {
 
   const contact = feedback(say);
   const write = (path, { title, description, content = '', index = false, data, onlyFrom }) => {
+    // The page that the other languages lead to, if this one is in one language only.
+    const other = onlyFrom ?? (site.englishOnly ? '/' : undefined);
     const values = {
       class: name, name: site.name, color: site.color, title, description, lang: tagOf(code),
       url: `${site.url}${base(code)}${path}`, site: `/${name}`, image: `${site.url}${base(code)}/preview.png`,
@@ -182,14 +220,14 @@ async function buildSite(name, code) {
       .replace(/\{\{(\w+)\}\}/g, (_, key) => escapeHtml(values[key]))
       // The pages with all questions are plain text and work without JavaScript.
       .replace(/<noscript>.*?<\/noscript>/, (notice) => (onlyFrom ? '' : notice))
-      .replace('<!-- alternates -->\n', () => (onlyFrom ? '' : `${alternates(site.url, path)}\n`))
-      .replace('<!-- locales -->', () => (onlyFrom ? ogLocales(code).split('\n')[0] : ogLocales(code)))
+      .replace('<!-- alternates -->\n', () => (other ? '' : `${alternates(site.url, path)}\n`))
+      .replace('<!-- locales -->', () => (other ? ogLocales(code).split('\n')[0] : ogLocales(code)))
       .replace('<!-- data -->\n', () => (data ? `${jsonLd([organization, ...data])}\n` : ''))
       .replace('<!-- topic -->', () => `<a class="up" href="${topicPath}">${escapeHtml(say(topic.title))}</a>&nbsp;<span aria-hidden="true">/</span> `)
       .replace('<!-- quizzes -->', () => quizMenu(name, code, say))
       // A page in one language only sends readers of the others to the page it came from.
-      .replace('<!-- menu -->', () => languageMenu(code, onlyFrom ?? path, say('Language'), `/${name}`)
-        .replace(`href="${prefix}${onlyFrom}" hreflang="${tagOf(code)}"`, `href="${prefix}${path}" hreflang="${tagOf(code)}"`))
+      .replace('<!-- menu -->', () => languageMenu(code, other ?? path, say('Language'), `/${name}`)
+        .replace(`href="${prefix}${other}" hreflang="${tagOf(code)}"`, `href="${prefix}${path}" hreflang="${tagOf(code)}"`))
       .replace('<!-- content -->', () => content)
       .replace('<!-- feedback -->', () => contact.link)
       .replace('<!-- feedback box -->', () => contact.box);
@@ -238,6 +276,7 @@ async function buildSite(name, code) {
   const from = `sites/${name}`;
   const stageFiles = readdirSync(from).filter((f) => f.startsWith('stages-')).map((f) => `${from}/${f}`);
   return {
+    site,
     url: site.url,
     pages: [['/', [from]], ...stages.map((s) => [`/${s.id}/`, [`${from}/lessons/${s.id}.md`, ...stageFiles]]), ['/final/', stageFiles]],
     questions: withQuestions.map((path) => [path, [...stageFiles, `${from}/pool`]]),
@@ -249,11 +288,15 @@ for (const name of readdirSync('sites').filter((n) => !n.startsWith('.'))) {
   let result;
   let questions = []; // only English has these pages
   for (const { code } of languages) {
+    if (englishOnly.has(name)) { buildNotice(name, code, result.site); continue; }
     result = await buildSite(name, code);
     if (code === 'en') questions = result.questions;
+    if (result.site.englishOnly) englishOnly.add(name);
   }
   const dated = result.pages.map(([path, files]) => [path, (code) => lastChange(code === 'en' ? files : [...files, `translations/${code}/${name}.json`])]);
-  writeFileSync(`dist/${name}/sitemap.xml`, sitemap(result.url, dated, questions.map(([path, files]) => [path, lastChange(files)])));
+  const english = questions.map(([path, files]) => [path, lastChange(files)]);
+  if (englishOnly.has(name)) english.unshift(...dated.map(([path, lastmod]) => [path, lastmod('en')]));
+  writeFileSync(`dist/${name}/sitemap.xml`, sitemap(result.url, englishOnly.has(name) ? [] : dated, english));
   sitemaps.push(`${result.url}/sitemap.xml`);
 }
 
@@ -291,15 +334,22 @@ for (const { code } of languages) {
   };
   const home = `${start}${base(code)}/`;
   if (code !== 'en') cpSync(`translations/${code}/learn`, `dist${base(code)}`, { recursive: true });
+  // The picture of a quiz in English only is the same in every language.
+  if (code !== 'en') {
+    mkdirSync(`dist${base(code)}/thumbnails`, { recursive: true });
+    for (const name of englishOnly) cpSync(`learn/thumbnails/${name}.webp`, `dist${base(code)}/thumbnails/${name}.webp`);
+  }
   write('/', startPage, { topics: topicCards(code, say), data: jsonLd([organization, website({ url: home, name: 'keeplearning.dev', lang: tagOf(code) })]) });
   write(`/${joker.id}/`, topicPage, {
     title: escapeHtml(say(joker.title)), name: escapeHtml(say(joker.name)), search: escapeHtml(say(joker.search)), description: escapeHtml(say(joker.description)),
-    about: '', robots: '<meta name="robots" content="noindex">', quizzes: `<p class="empty">${escapeHtml(say(joker.empty))}</p>`, data: '',
+    robots: '', about: `<p class="about">${escapeHtml(say(joker.about))}</p>`,
+    quizzes: joker.sections.map((s) => `<h2 class="section">${escapeHtml(s.name)}</h2>\n      ${quizCards(s.quizzes, code, say)}`).join('\n      '),
+    data: jsonLd([organization, breadcrumbs([['keeplearning.dev', home], [say(joker.search), `${start}${base(code)}/${joker.id}/`]])]),
   });
-  for (const t of shownTopics) {
+  for (const t of shownTopics.filter((t) => t !== joker)) {
     write(`/${t.id}/`, topicPage, {
       robots: '', about: `<p class="about">${escapeHtml(say(t.about))}</p>`,
-      title: escapeHtml(say(t.title)), name: escapeHtml(say(t.name)), search: escapeHtml(say(t.search ?? t.name)), description: escapeHtml(say(t.description)), quizzes: quizCards(t, code, say),
+      title: escapeHtml(say(t.title)), name: escapeHtml(say(t.name)), search: escapeHtml(say(t.search ?? t.name)), description: escapeHtml(say(t.description)), quizzes: quizCards(t.quizzes, code, say),
       data: jsonLd([organization, breadcrumbs([['keeplearning.dev', home], [say(t.search ?? t.name), `${start}${base(code)}/${t.id}/`]])]),
     });
   }

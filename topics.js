@@ -210,16 +210,24 @@ export const topics = [
 ];
 
 // The joker: the last card, for the advanced topics, outside the list and the suits' order. Its page
-// stays out of the sitemap and search results until it has a quiz. The cap is our own drawing.
+// lists its quizzes under subtopics (`sections`).
+const aws = [
+  {
+    id: 'eks', menu: 'EKS', title: 'Advanced EKS quiz',
+    text: 'Access, pod networking, nodes, storage, upgrades and the ways they break.',
+    alt: 'Main page of the advanced EKS quiz',
+  },
+];
 export const joker = {
   id: 'advanced',
   color: '#a3142a',
   title: 'The Docs Are Not Enough',
   name: 'Licence to guess.',
   search: 'Advanced topics',
-  description: 'Advanced topics, for after the basics. No quizzes here yet. Free, in your browser, no account.',
-  empty: 'We\'ve been expecting you. Just not this early.',
-  quizzes: [],
+  description: 'Advanced topics for after the basics, starting with AWS: a long quiz on Amazon EKS. Free, in your browser, no account.',
+  about: 'We\'ve been expecting you. Just not this early.',
+  sections: [{ name: 'AWS', quizzes: aws }], // subtopics are names of products, not translated
+  quizzes: aws,
 };
 
-export const shownTopics = topics.filter((t) => t.quizzes.length > 0);
+export const shownTopics = [...topics, joker].filter((t) => t.quizzes.length > 0);

@@ -2,7 +2,7 @@
 // `node translations/texts.js de` prints the texts that are missing in German as JSON.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { commentOf } from '../public/say.js';
-import { topics } from '../topics.js';
+import { joker, shownTopics, topics } from '../topics.js';
 
 // Text that consists of code or numbers only stays as it is.
 export const isProse = (text) => /[A-Za-z]{2,}/.test(text.replace(/`[^`]*`/g, ''));
@@ -11,12 +11,12 @@ const comments = (code, lang) => (code ?? '').split('\n').map((l) => l.match(com
 const calls = (file) => [...readFileSync(file, 'utf8').matchAll(/\bsay\('((?:\\.|[^'\\])*)'/g)].map((m) => JSON.parse(`"${m[1].replace(/\\'/g, "'").replace(/"/g, '\\"')}"`));
 export const common = () => [...new Set([
   ...['build.js', ...readdirSync('public').filter((f) => f.endsWith('.js')).map((f) => `public/${f}`)].flatMap(calls),
-  ...topics.flatMap((t) => [t.title, t.name, ...(t.search ? [t.search] : [])]),
+  ...[...topics, joker].flatMap((t) => [t.title, t.name, ...(t.search ? [t.search] : [])]),
 ])];
 export const learn = () => [...new Set([
   ...['learn/page.html', 'learn/topic.html'].flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/\[\[(.+?)\]\]/g)].map((m) => m[1])),
-  ...topics.flatMap((t) => [t.description, t.about]),
-  ...topics.flatMap((t) => t.quizzes.flatMap((q) => [q.title, q.text, q.alt])),
+  ...[...topics, joker].flatMap((t) => [t.description, t.about]),
+  ...shownTopics.flatMap((t) => t.quizzes.flatMap((q) => [q.title, q.text, q.alt])),
 ])];
 
 // Pairs of an id and its texts, in reading order.
@@ -41,7 +41,10 @@ export async function missing(code) {
   const shared = read('common');
   const result = {};
   const lists = { common: common(), learn: learn() };
-  for (const name of readdirSync('sites').filter((n) => !n.startsWith('.'))) lists[name] = (await content(name)).flatMap(([, texts]) => texts);
+  for (const name of readdirSync('sites').filter((n) => !n.startsWith('.'))) {
+    const { site } = await import(`../dist/${name}/site.js`);
+    if (!site.englishOnly) lists[name] = (await content(name)).flatMap(([, texts]) => texts);
+  }
   for (const [name, texts] of Object.entries(lists)) {
     const own = read(name);
     const open = [...new Set(texts)].filter((t) => !Object.hasOwn(own, t) && !Object.hasOwn(shared, t));

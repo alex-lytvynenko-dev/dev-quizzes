@@ -45,8 +45,10 @@ for (const stage of stages) {
 }
 
 // The final test takes the same number of questions from every stage that is not optional.
+// A site with many stages sets its own length and pass mark in `finalTest`.
 const tested = stages.filter((s) => !s.optional);
 export const finalTest = {
   id: 'final', name: say('Final test'), final: true, stages: tested, length: 20, pass: 16,
   questions: tested.flatMap((s) => s.questions),
+  ...site.finalTest,
 };
