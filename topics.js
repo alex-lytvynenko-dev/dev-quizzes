@@ -242,6 +242,11 @@ const hacking = [
     text: 'Active Directory, Kerberos, relay, certificates, Entra ID, tokens and MFA.',
     alt: 'Main page of the identity attacks quiz',
   },
+  {
+    id: 'detection', menu: 'Detection', title: 'Detection and forensics quiz',
+    text: 'Logs, Sigma rules, hunting, incident response and evidence from memory, disk and cloud.',
+    alt: 'Main page of the detection and forensics quiz',
+  },
 ];
 const sections = [
   {

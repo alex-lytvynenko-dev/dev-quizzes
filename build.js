@@ -194,7 +194,7 @@ async function buildSite(name, code) {
   }
 
   // The database for the SQL tasks, only for the quiz that has them.
-  if (name === 'sql') {
+  if (name === 'sql' || name === 'detection') {
     // Made into a module; `require` is what it uses when the tests run it in Node.
     writeFileSync(`${dir}/vendor/sql-wasm.js`, `const require = globalThis.process?.getBuiltinModule;\nconst __dirname = '';\nlet module;\n${readFileSync('node_modules/sql.js/dist/sql-wasm.js', 'utf8')}\nexport default initSqlJs;\n`);
     cpSync('node_modules/sql.js/dist/sql-wasm.wasm', `${dir}/vendor/sql-wasm.wasm`);
