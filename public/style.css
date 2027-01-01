@@ -34,10 +34,18 @@
 .ai-basics { --brand: #f2c38f; }
 .ai-agents { --brand: #5fe0d4; }
 /* The advanced quizzes take the color of the joker card. */
-.eks { --brand: #a3142a; --on-brand: #fbf7ec; }
-.eks .stairs { --step: clamp(5px, 2.2vw, 26px); }
-.eks .hero .btn:not(.ghost) { color: #17150f; }
-.eks .hero .k { color: #ff9d92; }
+.eks, .prometheus { --brand: #a3142a; --on-brand: #fbf7ec; }
+:is(.eks, .prometheus) .stairs { --step: clamp(5px, 2.2vw, 26px); }
+:is(.eks, .prometheus) .hero .btn:not(.ghost) { color: #17150f; }
+:is(.eks, .prometheus) .hero .k { color: #ff9d92; }
+.otel { --brand: #1f4a8a; --on-brand: #fbf7ec; }
+.otel .stairs { --step: clamp(5px, 2.2vw, 26px); }
+.otel .hero .btn:not(.ghost) { color: #17150f; }
+.otel .hero .k { color: #9cc4ff; }
+.alerting { --brand: #a3142a; --on-brand: #fbf7ec; }
+.alerting .stairs { --step: clamp(5px, 2.6vw, 30px); }
+.alerting .hero .btn:not(.ghost) { color: #17150f; }
+.alerting .hero .k { color: #ff9d92; }
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }

@@ -232,6 +232,7 @@ async function tasks(stage) {
   const python = stage.tasks.some((t) => t.kind === 'python') ? await import('./python.js') : null;
   const js = stage.tasks.some((t) => t.kind === 'javascript');
   const code = python || js; // the file is a program, not a configuration
+  const promql = stage.tasks.some((t) => t.kind === 'promql'); // English only, so no say()
   const table = ({ columns, rows }) => `<div class="data"><table><thead><tr>${columns.map((c) => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${
     rows.slice(0, 12).map((r) => `<tr>${r.map((v) => `<td>${v === null ? '<i>NULL</i>' : escapeHtml(String(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${
     rows.length > 12 ? `<p class="note">${say('{0} rows in total.', rows.length)}</p>` : ''}`;
@@ -248,6 +249,7 @@ async function tasks(stage) {
   </div>`);
   if (stage.tasks.some((t) => t.kind === 'node')) main.querySelector('.lead').append(` ${say('Code is read, not run: the check looks at how it is built.')}`);
   if (stage.tasks.some((t) => t.kind === 'gql' || t.kind === 'sdl')) main.querySelector('.lead').append(` ${say('Your GraphQL is checked in your browser by graphql-js, the reference implementation.')}`);
+  if (promql) main.querySelector('.lead').textContent = 'Write a query and check it. It runs in your browser on the samples shown, in a small PromQL that knows the common functions and operators. A line ending in +5/s is a counter that grows by 5 a second.';
   main.querySelectorAll('.task').forEach((el) => {
     const task = stage.tasks[el.dataset.i];
     const area = el.querySelector('textarea');

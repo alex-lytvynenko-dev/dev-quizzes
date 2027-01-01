@@ -1,8 +1,9 @@
 // Checks the hands-on tasks. A task has a `kind` (yaml, helm, hcl, dockerfile, run, git, sql, shell, unit,
-// cron, curl, message, dig, zone, sheet, json, jsonl, jq, schema, gql, sdl, python, javascript or regex) and a list of [requirement, test] pairs. The tests get the parsed file. For Helm they get the
+// cron, curl, message, dig, zone, sheet, json, jsonl, jq, schema, gql, sdl, promql, python, javascript or regex) and a list of [requirement, test] pairs. The tests get the parsed file. For Helm they get the
 // rendered result and the values, once for each entry in `cases`. For Git they get the repository after
 // the commands ran on what `setup` prepares. For SQL they get what the database returned and holds, see
-// sql.js. Regular expression tasks
+// sql.js. For PromQL they get the result of the query
+// on the sample data, see promql.js. Regular expression tasks
 // have data for tests and run in a worker, see regex.js. For shell scripts they get what happened when the script ran, also once for each case. Python
 // tasks are different: their tests are Python too and run after the code, see python.js. Node.js code is
 // read and not run, see jsread.js.
@@ -24,6 +25,7 @@ import { say } from './say.js';
 import { site } from './site.js';
 import { loadSql, sqlInputs } from './sql.js';
 import { loadGql, readSchema, runGql } from './gql.js';
+import { printSamples, runPromql } from './promql.js';
 import { checkPython } from './python.js';
 import { checkRegex } from './regex.js';
 import { checkJavaScript } from './javascript.js';
@@ -47,6 +49,7 @@ const readers = {
   cron: (text) => [[parseCron(text)]],
   sql: sqlInputs,
   gql: runGql,
+  promql: (text, { input }) => [[runPromql(text, input)]],
   sdl: readSchema,
   curl: (text, { env }) => [[parseCurl(text, env)]],
   message: (text) => [[parseMessage(text)]],
@@ -77,7 +80,7 @@ export function checkTask(task, text) {
     return { error: e.mark ? say('Line {0}: {1}', e.mark.line + 1, say(e.reason)) : e.message };
   }
   return {
-    output: task.kind === 'sql' || task.kind === 'gql' ? inputs[0][0].output : task.kind === 'jq' ? inputs[0][0].map((v) => JSON.stringify(v, null, 2)).join('\n') : undefined,
+    output: task.kind === 'sql' || task.kind === 'gql' ? inputs[0][0].output : task.kind === 'promql' ? printSamples(inputs[0][0]) : task.kind === 'jq' ? inputs[0][0].map((v) => JSON.stringify(v, null, 2)).join('\n') : undefined,
     checks: task.checks.map(([label, test]) => {
       const results = inputs.map((input) => {
         // A missing key makes the test throw, which means the requirement is not met.
