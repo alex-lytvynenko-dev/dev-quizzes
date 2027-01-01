@@ -252,6 +252,11 @@ const hacking = [
     text: 'Sudo, SUID, Windows services, persistence, lateral movement and what gives them away.',
     alt: 'Main page of the privilege escalation quiz',
   },
+  {
+    id: 'ai-attacks', menu: 'Attacks on AI', title: 'Attacks on AI quiz',
+    text: 'Prompt injection, agents and tools, jailbreaks, poisoning, data leaks and the model supply chain.',
+    alt: 'Main page of the attacks on AI quiz',
+  },
 ];
 const sections = [
   {
