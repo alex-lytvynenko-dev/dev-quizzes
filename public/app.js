@@ -3,6 +3,7 @@ import { stages, finalTest, PASS_MARK, QUIZ_LENGTH } from './stages.js';
 import { draw, escapeHtml, isRight, judge, richText, shuffle } from './logic.js';
 import { finalHtml, homeHtml, lessonHtml, optionHtml, optionsHtml, passed, pre, quickOptions } from './views.js';
 import { editor } from './editor.js';
+import { passMark, scoreKey } from './fuse.js';
 import { base } from './lang.js';
 import { say } from './say.js';
 
@@ -59,11 +60,16 @@ function show(html, { title, label } = {}) {
 }
 
 function home() {
-  main.innerHTML = homeHtml({ best: load(BEST), marks: load(MARKS), solved: load(TASKS) });
+  // The basics of an advanced quiz that are finished: their final test is passed, in this browser.
+  const done = (site.basics ?? []).filter((b) => (load(scoreKey(b.id)).final ?? 0) >= passMark(b)).map((b) => b.id);
+  main.innerHTML = homeHtml({ best: load(BEST), marks: load(MARKS), solved: load(TASKS), done });
   document.getElementById('reset')?.addEventListener('click', () => {
     if (confirm(say('Reset all your scores?'))) { [BEST, MARKS, ATTEMPTS, TASKS, DRAFTS].forEach((key) => save(key, {})); home(); }
   });
 }
+
+// Coming back with the Back button shows the page as it was left, so look at the scores again.
+if (site.basics) addEventListener('pageshow', (e) => { if (e.persisted && main.querySelector('.fuse')) home(); });
 
 // An attempt is stored as question ids plus one result for each answered question.
 function openAttempt(stage) {

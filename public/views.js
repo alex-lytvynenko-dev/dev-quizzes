@@ -4,6 +4,7 @@ import { stages, finalTest, PASS_MARK, QUIZ_LENGTH } from './stages.js';
 import { escapeHtml, highlight, richText } from './logic.js';
 import { base, lang, root } from './lang.js';
 import { say } from './say.js';
+import { fuseHtml } from './fuse.js';
 
 export const passed = (score) => score >= PASS_MARK;
 export const pre = (code, lang, cls = '') => `<pre class="${cls}" tabindex="0"><code>${highlight(code, lang)}</code></pre>`;
@@ -13,7 +14,8 @@ export const optionsHtml = (options) => `<div class="options">${options.map((o, 
 const host = (url) => new URL(url).host.replace(/^www\./, '');
 
 // `best` holds the best score per stage, `marks` the last result per question.
-export function homeHtml({ best = {}, marks = {}, solved = {} } = {}) {
+// `done` lists the basics of an advanced quiz that are finished (fuse.js).
+export function homeHtml({ best = {}, marks = {}, solved = {}, done: basicsDone = [] } = {}) {
   const open = stages.filter((s) => !passed(best[s.id] ?? 0));
   const next = open.find((s) => !s.optional);
   const extra = !next && open[0];
@@ -34,7 +36,7 @@ export function homeHtml({ best = {}, marks = {}, solved = {} } = {}) {
     return `<li class="${cls}"><a href="${base}/${s.id}/"><div><h3>${s.name}</h3><p>${s.summary}</p></div>${status ? `<span class="score">${status}</span>` : ''}</a></li>`;
   };
   return `
-    <section class="hero"><div class="wrap"><div>
+    <section class="hero${site.basics ? ' hero-fuse' : ''}">${site.basics ? fuseHtml(site.basics, basicsDone) : ''}<div class="wrap"><div>
       <h1>${site.title}</h1>
       <p>${`${say('Read a recap, then answer {0} questions, picked at random each time.', QUIZ_LENGTH)} ${site.intro}`.replace('。 ', '。')}</p>
       ${next ? `<a class="btn" href="${base}/${next.id}/">${started ? say('Continue with {0}', next.name) : say('Start with {0}', next.name)}</a>` : !finished ? `<p><strong>${say('You passed every stage. Ready for the final test?')}</strong></p><a class="btn" href="${base}/final/">${say('Go to the final test')}</a>`

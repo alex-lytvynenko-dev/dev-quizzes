@@ -38,6 +38,27 @@
 .eks .stairs { --step: clamp(5px, 2.2vw, 26px); }
 .eks .hero .btn:not(.ghost) { color: #17150f; }
 .eks .hero .k { color: #ff9d92; }
+
+/* Fuse: the links to the basics above an advanced quiz (fuse.js) */
+.hero.hero-fuse { padding-top: 16px; }
+.fuse { width: min(100% - 40px, 1040px); margin: 0 auto 24px; }
+.fuse svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fuse .fuse-narrow { display: none; }
+.fuse a { text-decoration: none; }
+.fuse a:focus-visible { outline: none; }
+.fuse-ring { fill: transparent; stroke: transparent; stroke-width: 2; }
+.fuse a:focus-visible .fuse-ring { stroke: #ffd12e; }
+.fuse-name { opacity: 0; }
+.fuse a:hover .fuse-name, .fuse a:focus-visible .fuse-name { opacity: 1; }
+@media (hover: none) { .fuse-name { opacity: 1; } }
+/* A tablet shows the wide drawing scaled down, so its names need to be larger. */
+@media (hover: none) and (max-width: 900px) { .fuse-name { font-size: 18px; } }
+@media (max-width: 600px) {
+  /* The same right margin as the rest of the page; the card runs off the left edge. */
+  .fuse { width: min(100% - 40px, 440px); margin: 0 20px 24px auto; }
+  .fuse .fuse-wide { display: none; }
+  .fuse .fuse-narrow { display: block; }
+}
 .architecture { --brand: #1c6b45; --on-brand: #fbf7ec; }
 .architecture .stairs { --step: clamp(5px, 2.4vw, 28px); }
 .architecture .hero .btn:not(.ghost) { color: #17150f; }
