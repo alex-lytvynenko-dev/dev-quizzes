@@ -272,6 +272,11 @@ const hacking = [
     text: 'Pretexts, phishing, MFA bypass, deepfakes, payment fraud, doors and real attack chains.',
     alt: 'Main page of the social engineering quiz',
   },
+  {
+    id: 'network', menu: 'Network attacks', title: 'Network attacks quiz',
+    text: 'ARP, DHCP, BGP hijacks, DNS, TLS interception, Wi-Fi, VPNs, edge devices and denial of service.',
+    alt: 'Main page of the network attacks quiz',
+  },
 ];
 const sections = [
   {
