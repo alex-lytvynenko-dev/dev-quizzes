@@ -267,6 +267,11 @@ const hacking = [
     text: 'Poisoned packages, hijacked pipelines, worms and what gives them away.',
     alt: 'Main page of the supply chain attacks quiz',
   },
+  {
+    id: 'social', menu: 'Social engineering', title: 'Social engineering quiz',
+    text: 'Pretexts, phishing, MFA bypass, deepfakes, payment fraud, doors and real attack chains.',
+    alt: 'Main page of the social engineering quiz',
+  },
 ];
 const sections = [
   {

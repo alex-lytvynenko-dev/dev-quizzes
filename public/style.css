@@ -70,7 +70,8 @@
 .hero.hero-card .wrap { align-items: start; row-gap: 32px; }
 .hcard { position: relative; display: block; container-type: inline-size; }
 .hcard img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 12px rgb(0 0 0 / .6)); }
-.hname { position: absolute; left: 5%; right: 5%; top: 68%; height: 14%; display: flex; align-items: center; justify-content: center; text-align: center; color: #17150f; font-size: 9.4cqw; font-weight: 800; line-height: 1.08; }
+.hname { position: absolute; left: 8%; right: 8%; top: 68%; height: 14%; display: flex; align-items: center; justify-content: center; text-align: center; color: #17150f; font-size: 9.4cqw; font-weight: 800; line-height: 1.08; }
+.hcard img[src$="history.svg"] + .hname { left: 14%; right: 14%; } /* clear of the word Joker */
 .hero-card .hcard { width: 180px; margin: 30px auto 0; transform: rotate(-5deg); }
 @media (max-width: 820px) { .hero-card .hcard { margin-top: 0; } }
 .architecture { --brand: #1c6b45; --on-brand: #fbf7ec; }
