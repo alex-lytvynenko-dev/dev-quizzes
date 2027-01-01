@@ -74,6 +74,32 @@ footer .contact { margin-top: 20px; }
 /* Phones: the cards closer together. */
 @media (max-width: 600px) { .sites { gap: 22px; } }
 
+/* The Hacking deck: a chip that opens, and playing cards. A card lies face down until its subject has
+   a quiz. */
+.subtopics a:has(.openchip) { box-shadow: none; }
+.subtopics a:has(.openchip):hover { box-shadow: 0 0 0 3px var(--ink); }
+.subtopics .openchip { overflow: visible; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .28)); }
+.openchip .lid { filter: drop-shadow(-6px 8px 5px rgb(0 0 0 / .55)); }
+.deck { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 18px; margin-top: clamp(32px, 4vw, 56px); padding: 0; list-style: none; }
+.deck img { display: block; width: 100%; height: auto; border-radius: 6.8% / 4.9%; }
+.down-card img { box-shadow: 0 3px 8px rgb(0 0 0 / .16); }
+.up-card a { display: block; border-radius: 6.8% / 4.9%; color: #17150f; text-decoration: none; }
+.up-card img { box-shadow: 0 10px 22px rgb(0 0 0 / .36); }
+.up-card a:hover img { box-shadow: 0 0 0 3px var(--ink); }
+.up-card a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.hcard { position: relative; display: block; container-type: inline-size; }
+.hname { position: absolute; left: 8%; right: 8%; top: 68%; height: 14%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 9.4cqw; font-weight: 800; line-height: 1.08; }
+.hcard img[src$="history.svg"] + .hname { left: 14%; right: 14%; } /* clear of the word Joker */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 1000px) { .deck { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Phones: the face-up cards two to a row, then the others as a small strip, five to a row. */
+@media (max-width: 600px) {
+  .deck { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; }
+  .up-card { grid-column: span 5; }
+  .down-card { grid-column: span 2; order: 1; }
+  .down-card.first-down { grid-column: 1 / span 2; } /* the strip starts a row of its own */
+}
+
 /* Chinese: a font for the simplified characters and no squeezed headings. */
 body:lang(zh) { font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
 :lang(zh) :is(h1, h2, .sub) { letter-spacing: 0; }

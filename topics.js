@@ -226,6 +226,13 @@ const architecture = [
     alt: 'Main page of the advanced software architecture quiz',
   },
 ];
+const hacking = [
+  {
+    id: 'recon', menu: 'Reconnaissance', title: 'Reconnaissance quiz',
+    text: 'OSINT, DNS, certificate logs, port scanning, attack surface and what gives a scan away.',
+    alt: 'Main page of the reconnaissance quiz',
+  },
+];
 const sections = [
   {
     id: 'aws',
@@ -244,6 +251,15 @@ const sections = [
     description: 'Advanced quizzes on software architecture: monoliths and microservices, domains, events and debt. Free, in your browser, no account.',
     quizzes: architecture,
   },
+  {
+    id: 'hacking',
+    name: 'Hacking',
+    deck: true, // a chip that opens, and a deck of cards for its quizzes (hacking.js)
+    long: 'Root always wins',
+    search: 'Hacking quizzes',
+    description: 'Hacking quizzes with hands-on tasks, one subject per card: how attacks work and what gives them away. Free, no account.',
+    quizzes: hacking,
+  },
 ];
 export const joker = {
   id: 'advanced',
@@ -251,7 +267,7 @@ export const joker = {
   title: 'The Docs Are Not Enough',
   name: 'Licence to guess.',
   search: 'Advanced topics',
-  description: 'Advanced topics for after the basics: long quizzes on Amazon EKS and software architecture. Free, in your browser, no account.',
+  description: 'Advanced topics for after the basics: long quizzes on EKS, software architecture and hacking. Free, in your browser, no account.',
   about: 'We\'ve been expecting you. Just not this early.',
   sections,
   quizzes: sections.flatMap((s) => s.quizzes),

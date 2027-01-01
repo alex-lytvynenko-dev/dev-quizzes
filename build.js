@@ -6,6 +6,7 @@ import { background, shapes, suits } from './background.js';
 import { alternates, base, languageMenu, languages, ogLocales, tagOf } from './languages.js';
 import { questionPage } from './questions.js';
 import { joker, shownTopics } from './topics.js';
+import { backSvg, cardSvg, deck, deckHtml, hackingChip } from './hacking.js';
 import { breadcrumbs, jsonLd, lastChange, learningResource, organization, sitemap, website } from './seo.js';
 
 // Lessons are Markdown: a heading, one paragraph, an example and a link for each card.
@@ -239,7 +240,7 @@ async function buildSite(name, code) {
     // The page that the other languages lead to, if this one is in one language only.
     const other = onlyFrom ?? (site.englishOnly ? '/' : undefined);
     const values = {
-      class: name, name: site.name, color: site.color, title, description, lang: tagOf(code),
+      class: site.deck ? `${name} deck-quiz` : name, name: site.name, color: site.color, title, description, lang: tagOf(code),
       url: `${site.url}${base(code)}${path}`, site: `/${name}`, image: `${site.url}${base(code)}/preview.png`,
       prefix, hub: `${base(code)}/`, robots: index ? 'index, follow' : 'noindex', noscript: say('The quiz needs JavaScript.'),
     };
@@ -311,6 +312,7 @@ async function buildSite(name, code) {
 }
 
 const sitemaps = [];
+const turned = {}; // the Hacking cards that have a quiz, with its address
 for (const name of readdirSync('sites').filter((n) => !n.startsWith('.'))) {
   let result;
   let questions = []; // only English has these pages
@@ -320,11 +322,19 @@ for (const name of readdirSync('sites').filter((n) => !n.startsWith('.'))) {
     if (code === 'en') questions = result.questions;
     if (result.site.englishOnly) englishOnly.add(name);
   }
+  if (result.site.deck) turned[result.site.deck] = name;
   const dated = result.pages.map(([path, files]) => [path, (code) => lastChange(code === 'en' ? files : [...files, `translations/${code}/${name}.json`])]);
   const english = questions.map(([path, files]) => [path, lastChange(files)]);
   if (englishOnly.has(name)) english.unshift(...dated.map(([path, lastmod]) => [path, lastmod('en')]));
   writeFileSync(`dist/${name}/sitemap.xml`, sitemap(result.url, englishOnly.has(name) ? [] : dated, english));
   sitemaps.push(`${result.url}/sitemap.xml`);
+}
+
+// The cards of the Hacking deck, face up and face down.
+mkdirSync('dist/cards/hacking', { recursive: true });
+for (const { key } of deck) {
+  writeFileSync(`dist/cards/hacking/${key}.svg`, cardSvg(key));
+  writeFileSync(`dist/cards/hacking/back-${key}.svg`, backSvg(key));
 }
 
 // The start page, keeplearning.dev. [[Text]] in its pages is translated.
@@ -371,14 +381,14 @@ for (const { code } of languages) {
     up: '', title: escapeHtml(say(joker.title)), name: escapeHtml(say(joker.name)), search: escapeHtml(say(joker.search)), description: escapeHtml(say(joker.description)),
     robots: '', about: '',
     // Alex's line stays right under the title, as large as it was when the page had nothing else.
-    quizzes: `<p class="empty">${escapeHtml(say(joker.about))}</p><ul class="subtopics">${joker.sections.map((s) => `<li><a href="${base(code)}/${joker.id}/${s.id}/" aria-label="${escapeHtml(s.name)}">${casinoChip(s.name, s.color)}</a></li>`).join('')}</ul>`,
+    quizzes: `<p class="empty">${escapeHtml(say(joker.about))}</p><ul class="subtopics">${joker.sections.map((s) => `<li><a href="${base(code)}/${joker.id}/${s.id}/" aria-label="${escapeHtml(s.name)}">${s.deck ? hackingChip() : casinoChip(s.name, s.color)}</a></li>`).join('')}</ul>`,
     data: jsonLd([organization, breadcrumbs([['keeplearning.dev', home], [say(joker.search), `${start}${base(code)}/${joker.id}/`]])]),
   });
   for (const s of joker.sections) {
     write(`/${joker.id}/${s.id}/`, topicPage, {
       up: `<span class="up"><span aria-hidden="true">/</span> <a href="${base(code)}/${joker.id}/">${escapeHtml(say(joker.title))}</a></span>`,
       title: escapeHtml(s.name), name: escapeHtml(say(s.long)), search: escapeHtml(say(s.search)), description: escapeHtml(say(s.description)),
-      robots: '', about: '', quizzes: quizCards(s.quizzes, code, say),
+      robots: '', about: '', quizzes: s.deck ? deckHtml(Object.fromEntries(Object.entries(turned).map(([key, name]) => [key, `/${name}${base(code)}/`])), say) : quizCards(s.quizzes, code, say),
       data: jsonLd([organization, breadcrumbs([['keeplearning.dev', home], [say(joker.search), `${start}${base(code)}/${joker.id}/`], [s.name, `${start}${base(code)}/${joker.id}/${s.id}/`]])]),
     });
   }
