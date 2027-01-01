@@ -247,6 +247,11 @@ const hacking = [
     text: 'Logs, Sigma rules, hunting, incident response and evidence from memory, disk and cloud.',
     alt: 'Main page of the detection and forensics quiz',
   },
+  {
+    id: 'privesc', menu: 'Privilege escalation', title: 'Privilege escalation quiz',
+    text: 'Sudo, SUID, Windows services, persistence, lateral movement and what gives them away.',
+    alt: 'Main page of the privilege escalation quiz',
+  },
 ];
 const sections = [
   {
