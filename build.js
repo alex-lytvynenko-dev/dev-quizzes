@@ -382,6 +382,8 @@ for (const { code } of languages) {
     mkdirSync(`dist${base(code)}/thumbnails`, { recursive: true });
     for (const name of englishOnly) cpSync(`learn/thumbnails/${name}.webp`, `dist${base(code)}/thumbnails/${name}.webp`);
   }
+  writeFileSync(`dist${base(code)}/404.html`, readFileSync('learn/404.html', 'utf8')
+    .replace(/\[\[(.+?)\]\]/g, (_, text) => escapeHtml(say(text))).replaceAll('{{lang}}', tagOf(code)).replaceAll('{{base}}', base(code)));
   write('/', startPage, { topics: topicCards(code, say), data: jsonLd([organization, website({ url: home, name: 'keeplearning.dev', lang: tagOf(code) })]) });
   write(`/${joker.id}/`, topicPage, {
     up: '', title: escapeHtml(say(joker.title)), name: escapeHtml(say(joker.name)), search: escapeHtml(say(joker.search)), description: escapeHtml(say(joker.description)),
