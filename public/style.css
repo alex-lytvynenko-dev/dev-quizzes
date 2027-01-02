@@ -131,7 +131,7 @@ body:has(.page)::before { opacity: .45; } /* long reading: lessons and tasks */
 /* Text scrolls over the suits, so they are pale behind the content column (--column wide) and keep
    their full color only in the margins. A phone has no margins: there they are pale all over. */
 body::before { --edge: max(20px, (100% - var(--column, 1040px)) / 2); mask-image: linear-gradient(90deg, #000 calc(var(--edge) - 40px), rgb(0 0 0 / .2) var(--edge), rgb(0 0 0 / .2) calc(100% - var(--edge)), #000 calc(100% - var(--edge) + 40px)); }
-@media (max-width: 600px) { body::before { mask-image: none; opacity: .25; } }
+@media (max-width: 600px) { body::before, body:has(.page)::before { mask-image: none; opacity: .25; } }
 @media print { body::before { display: none; } }
 
 /* Language menu */
