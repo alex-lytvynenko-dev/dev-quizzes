@@ -114,7 +114,7 @@ function quiz(stage, attempt = newAttempt(stage)) {
     ${options
       ? optionsHtml(options)
       : `<form class="fill" autocomplete="off"><label for="answer">${say('What belongs in the marked gap?')}</label><div class="row"><input id="answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="btn main">${say('Check')}</button></div><p id="hint" role="status"></p><button type="button" class="link" id="skip">${say('Show me the answer')}</button></form>`}
-    <div id="feedback" aria-live="polite"></div>
+    <div id="reply" aria-live="polite"></div>
   </div>`, { label: `<span class="wide">${stage.name}, </span>${say('{0} of {1}', i + 1, questions.length)}` });
   main.querySelector('h1').focus({ preventScroll: true });
 
@@ -131,7 +131,7 @@ function quiz(stage, attempt = newAttempt(stage)) {
     if (options) colour(main, q, options, given);
     const last = results.length === questions.length;
     const reveal = !q.options && !ok ? say('The answer is {0}.', answerHtml(q)) : '';
-    const box = document.getElementById('feedback');
+    const box = document.getElementById('reply');
     box.innerHTML = `<div class="verdict ${ok ? 'good' : 'bad'}"><strong>${ok ? say('Correct') : say('Not quite.')}</strong><p>${reveal} ${richText(q.why)}</p></div>${helpHtml(q, ok)}
       <button class="btn main" id="next">${last ? say('See my result') : say('Next question')}</button>`;
     const next = document.getElementById('next');
