@@ -44,7 +44,7 @@ export function homeHtml({ best = {}, marks = {}, solved = {}, done: basicsDone 
         : `<strong>${extra ? say('You passed the quiz. Well done!') : say('You passed everything. Well done!')}</strong>`}
       ${extra && finished ? `<p><a class="btn" href="${base}/${extra.id}/">${say('Optional: {0}', extra.name)}</a></p>` : ''}
       ${missed ? `<a class="btn ghost" href="${base}/mistakes/">${say('Practice my mistakes')} (${missed})</a>` : ''}</div>
-      ${site.basics || site.deck ? '<div class="side">' : ''}<pre aria-hidden="true"><code>${highlight(site.sample.code, site.sample.lang)}</code></pre>${site.basics ? `${fuseHtml(site.basics, basicsDone)}</div>` : ''}${site.deck ? `${cardHtml(site.deck)}</div>` : ''}
+      ${site.basics || site.deck ? '<div class="side">' : ''}<pre aria-hidden="true"><code>${highlight(site.sample.code, site.sample.lang)}</code></pre>${site.basics ? `${fuseHtml(site.basics, basicsDone, say)}</div>` : ''}${site.deck ? `${cardHtml(site.deck, say)}</div>` : ''}
     </div></section>
     ${site.parts.map((p) => `<section class="part wrap"><h2>${p.name}</h2><p>${p.summary}</p><ol class="stairs">${p.stages.map(stair).join('')}</ol></section>`).join('')}
     <section class="part wrap"><h2>${finalTest.name}</h2><p>${finalTest.stages.length === stages.length ? say('{0} questions from all stages. You pass with {1}.', finalTest.length, finalTest.pass) : say('{0} questions from the first {2} stages. You pass with {1}.', finalTest.length, finalTest.pass, finalTest.stages.length)}</p>

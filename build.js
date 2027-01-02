@@ -1,6 +1,6 @@
 // Puts keeplearning.dev together in dist/: the start page from learn/ at the top, and each quiz
 // in its own folder, made of the shared app from public/ and its content from sites/.
-import { statSync, cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, statSync, cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { escapeHtml } from './public/logic.js';
 import { background, shapes, suits } from './background.js';
 import { alternates, base, languageMenu, languages, ogLocales, tagOf } from './languages.js';
@@ -17,8 +17,12 @@ const readLesson = (file) => readFileSync(file, 'utf8').split(/^## /m).slice(1).
 });
 
 // translations/<language>/ holds a dictionary for each site, plus common.json for all of them.
-const dictionary = (code, name) => (code === 'en' ? {} : Object.assign({}, ...['common', name].map((f) => JSON.parse(readFileSync(`translations/${code}/${f}.json`, 'utf8')))));
+const dictionary = (code, name) => (code === 'en' ? {} : Object.assign({}, ...['common', name].map((f) => `translations/${code}/${f}.json`)
+  .filter((f) => !translating.includes(name) || existsSync(f)).map((f) => JSON.parse(readFileSync(f, 'utf8')))));
 const template = readFileSync('page.html', 'utf8');
+// TRANSLATE=recon,eks builds these English-only quizzes as translated ones, so that a translation can be
+// checked before `englishOnly` is taken out of site.js (translations/batch.js).
+const translating = (process.env.TRANSLATE ?? '').split(',').filter(Boolean);
 
 // The end of the titles of listed pages. A title that it would make longer than search engines show
 // goes without it.
@@ -29,15 +33,15 @@ const withSite = (title) => (title.length > 65 ? title.slice(0, -` | ${SITE}`.le
 const sectionOf = (topic, name) => topic.sections?.find((s) => s.quizzes.some((q) => q.id === name));
 
 // The way from the start page to a quiz, in its header: the topic, and the subtopic.
-const upLinks = (topic, section, code, say) => [[`${base(code)}/${topic.id}/`, say(topic.title)], ...(section ? [[`${base(code)}/${topic.id}/${section.id}/`, section.name]] : [])]
+const upLinks = (topic, section, code, say) => [[`${base(code)}/${topic.id}/`, say(topic.title)], ...(section ? [[`${base(code)}/${topic.id}/${section.id}/`, say(section.name)]] : [])]
   .map(([href, text]) => `<a class="up" href="${href}">${escapeHtml(text)}</a>&nbsp;<span aria-hidden="true">/</span> `).join('');
 
 // A casino chip, our own drawing: eight marks on the rim, and the name in the middle. A long name
 // runs around a circle inside, centred on the top, with a smaller ring in the middle.
-const casinoChip = (name, color = '#a3142a') => {
+const casinoChip = (name, color = '#a3142a', key = name) => {
   const ring = (r) => `<circle r="${r}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="5 7.46"/>`;
   const label = (more, text) => `<text ${more} text-anchor="middle" font-weight="800" fill="#17150f">${text}</text>`;
-  const id = `arc-${name.toLowerCase().replace(/\W+/g, '-')}`;
+  const id = `arc-${key}`;
   const middle = name.length > 4
     // The path starts at the bottom and goes clockwise, so halfway along it is the top.
     ? `${ring(23)}<path id="${id}" d="M0 38A38 38 0 1 1 0-38A38 38 0 1 1 0 38" fill="none"/>${label('font-size="22"', `<textPath href="#${id}" startOffset="50%" textLength="164" lengthAdjust="spacingAndGlyphs">${escapeHtml(name)}</textPath>`)}`
@@ -48,12 +52,12 @@ const casinoChip = (name, color = '#a3142a') => {
 // The "Quizzes" menu in a quiz's header: the other quizzes under their topics.
 const quizMenu = (current, code, say) => {
   const items = (quizzes) => quizzes.filter((q) => q.id !== current)
-    .map((q) => `<li><a href="https://keeplearning.dev/${q.id}${base(code)}/">${escapeHtml(q.menu)}</a></li>`);
+    .map((q) => `<li><a href="https://keeplearning.dev/${q.id}${base(code)}/">${escapeHtml(say(q.menu))}</a></li>`);
   const groups = shownTopics.map((t) => {
     // A topic with subtopics lists each one, with its quizzes under it.
     const links = t.sections?.map((s) => {
       const own = items(s.quizzes);
-      return `<li><a href="https://keeplearning.dev${base(code)}/${t.id}/${s.id}/">${escapeHtml(s.name)}</a>${own.length ? `<ul>${own.join('')}</ul>` : ''}</li>`;
+      return `<li><a href="https://keeplearning.dev${base(code)}/${t.id}/${s.id}/">${escapeHtml(say(s.name))}</a>${own.length ? `<ul>${own.join('')}</ul>` : ''}</li>`;
     }) ?? items(t.quizzes);
     // A topic with one quiz has nothing to list on that quiz's own pages.
     return `<li class="topic"><a class="heading" href="https://keeplearning.dev${base(code)}/${t.id}/"><strong>${escapeHtml(say(t.title))}</strong><small>${escapeHtml(say(t.name))}</small></a>${links.length ? `<ul>${links.join('')}</ul>` : ''}</li>`;
@@ -80,7 +84,7 @@ const topicCards = (code, say) => {
           </div>
         </div>
 `;
-  const chips = (t) => `<div class="chips">${t.quizzes.map((q) => `<a href="/${q.id}${base(code)}/">${escapeHtml(q.card ?? q.menu)}</a>`).join(' ')}</div>`;
+  const chips = (t) => `<div class="chips">${t.quizzes.map((q) => `<a href="/${q.id}${base(code)}/">${text(q.card ?? q.menu)}</a>`).join(' ')}</div>`;
   return `<div class="sites">
 ${shownTopics.filter((t) => t !== joker).map((t, i) => card(t, Object.keys(suits)[i % 4], chips(t))).join('')}${card(joker, 'joker', '<div class="chips" aria-hidden="true"><span>???</span></div>')}      </div>`;
 };
@@ -133,7 +137,7 @@ function buildNotice(name, code, site) {
   const say = (text) => dictionary(code, 'learn')[text] ?? text;
   const topic = shownTopics.find((t) => t.quizzes.some((q) => q.id === name));
   const section = sectionOf(topic, name);
-  const back = section ? [`${base(code)}/${topic.id}/${section.id}/`, section.name] : [`${base(code)}/${topic.id}/`, say(topic.title)];
+  const back = section ? [`${base(code)}/${topic.id}/${section.id}/`, say(section.name)] : [`${base(code)}/${topic.id}/`, say(topic.title)];
   const contact = feedback(say);
   const title = `${site.name} | ${site.name}`;
   const values = {
@@ -170,7 +174,8 @@ async function buildSite(name, code) {
   if (code !== 'en') {
     // One copy of these at the top is enough.
     for (const f of ['icon.svg', 'style.css', 'language.js', 'feedback.js', 'preview.png']) rmSync(`${dir}/${f}`, { force: true });
-    cpSync(`translations/${code}/${name}`, dir, { recursive: true });
+    // The quiz's translated pictures.
+    if (!translating.includes(name) || existsSync(`translations/${code}/${name}`)) cpSync(`translations/${code}/${name}`, dir, { recursive: true });
   }
   rmSync(`${dir}/_headers`, { force: true }); // only the one at the top of dist/ counts
   writeFileSync(`${dir}/lang.js`, `export const lang = '${code}';\nexport const root = '${base(code)}';\nexport const base = '${prefix}';\nexport const dictionary = ${JSON.stringify(dictionary(code, name))};\n`);
@@ -224,6 +229,7 @@ async function buildSite(name, code) {
   }
   rmSync(`${dir}/vendor-pyodide-LICENSE.txt`);
 
+  if (translating.includes(name)) writeFileSync(`${dir}/site.js`, readFileSync(`${dir}/site.js`, 'utf8').replace(/^ *englishOnly: true,\n/m, ''));
   const { site } = await import(`./${dir}/site.js`);
   const { stages, finalTest } = await import(`./${dir}/stages.js`);
   const { homeHtml, lessonHtml, finalHtml, quickOptions } = await import(`./${dir}/views.js`);
@@ -233,7 +239,7 @@ async function buildSite(name, code) {
   const topic = shownTopics.find((t) => t.quizzes.some((q) => q.id === name));
   const topicPath = `${base(code)}/${topic.id}/`;
   const section = sectionOf(topic, name);
-  const trail = [[say(topic.search ?? topic.name), `https://keeplearning.dev${topicPath}`], ...(section ? [[section.name, `https://keeplearning.dev${topicPath}${section.id}/`]] : [])];
+  const trail = [[say(topic.search ?? topic.name), `https://keeplearning.dev${topicPath}`], ...(section ? [[say(section.name), `https://keeplearning.dev${topicPath}${section.id}/`]] : [])];
 
   const contact = feedback(say);
   const write = (path, { title, description, content = '', index = false, data, onlyFrom }) => {
@@ -381,15 +387,15 @@ for (const { code } of languages) {
     up: '', title: escapeHtml(say(joker.title)), name: escapeHtml(say(joker.name)), search: escapeHtml(say(joker.search)), description: escapeHtml(say(joker.description)),
     robots: '', about: '',
     // Alex's line stays right under the title, as large as it was when the page had nothing else.
-    quizzes: `<p class="empty">${escapeHtml(say(joker.about))}</p><ul class="subtopics">${joker.sections.map((s) => `<li><a href="${base(code)}/${joker.id}/${s.id}/" aria-label="${escapeHtml(s.name)}">${s.deck ? hackingChip() : casinoChip(s.name, s.color)}</a></li>`).join('')}</ul>`,
+    quizzes: `<p class="empty">${escapeHtml(say(joker.about))}</p><ul class="subtopics">${joker.sections.map((s) => `<li><a href="${base(code)}/${joker.id}/${s.id}/" aria-label="${escapeHtml(say(s.name))}">${s.deck ? hackingChip(say) : casinoChip(say(s.name), s.color, s.id)}</a></li>`).join('')}</ul>`,
     data: jsonLd([organization, breadcrumbs([['keeplearning.dev', home], [say(joker.search), `${start}${base(code)}/${joker.id}/`]])]),
   });
   for (const s of joker.sections) {
     write(`/${joker.id}/${s.id}/`, topicPage, {
       up: `<span class="up"><span aria-hidden="true">/</span> <a href="${base(code)}/${joker.id}/">${escapeHtml(say(joker.title))}</a></span>`,
-      title: escapeHtml(s.name), name: escapeHtml(say(s.long)), search: escapeHtml(say(s.search)), description: escapeHtml(say(s.description)),
+      title: escapeHtml(say(s.name)), name: escapeHtml(say(s.long)), search: escapeHtml(say(s.search)), description: escapeHtml(say(s.description)),
       robots: '', about: '', quizzes: s.deck ? deckHtml(Object.fromEntries(Object.entries(turned).map(([key, name]) => [key, `/${name}${base(code)}/`])), say) : quizCards(s.quizzes, code, say),
-      data: jsonLd([organization, breadcrumbs([['keeplearning.dev', home], [say(joker.search), `${start}${base(code)}/${joker.id}/`], [s.name, `${start}${base(code)}/${joker.id}/${s.id}/`]])]),
+      data: jsonLd([organization, breadcrumbs([['keeplearning.dev', home], [say(joker.search), `${start}${base(code)}/${joker.id}/`], [say(s.name), `${start}${base(code)}/${joker.id}/${s.id}/`]])]),
     });
   }
   for (const t of shownTopics.filter((t) => t !== joker)) {

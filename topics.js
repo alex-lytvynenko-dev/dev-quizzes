@@ -301,7 +301,7 @@ const hacking = [
 const sections = [
   {
     id: 'aws',
-    name: 'AWS', // on the chip; names of products are not translated
+    name: 'AWS', // on the chip
     long: 'Amazon Web Services',
     search: 'Advanced AWS topics',
     description: 'Advanced quizzes on Amazon Web Services, starting with Amazon EKS. Free, in your browser, no account.',

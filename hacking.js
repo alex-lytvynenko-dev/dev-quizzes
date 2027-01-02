@@ -83,15 +83,15 @@ const ring = (name, from, to) => {
   return `<mask id="hk-${name}" maskUnits="userSpaceOnUse" x="-130" y="-130" width="260" height="260">${shape(to, '#fff')}${shape(from, '#000')}</mask><rect class="ring ${name}" x="-130" y="-130" width="260" height="260" mask="url(#hk-${name})"/>`;
 };
 
-export const hackingChip = () => `<svg class="openchip" viewBox="-100 -100 200 200" aria-hidden="true">${DEFS.replace(/id="/g, 'id="hk-')}${ring('near', 0, 3.2)}${ring('far', 8.4, 11.6)}<g transform="translate(-11 11)"><circle r="92" fill="${ink}" stroke="#8d8a80" stroke-width="2"/><circle r="84" fill="url(#hk-rd)"/><g transform="translate(-50 50) rotate(45)"><circle cx="-24" r="10" fill="none" stroke="${lb}" stroke-width="8"/><path d="M-14 0H32M19 0V12M29 0V9" stroke="${lb}" stroke-width="8" fill="none"/></g></g>
-<g transform="translate(10 -10)" class="lid">${chip(0,0,91,'#25231c',text(0,9,27,'Hacking'))}<circle r="63.7" fill="none" stroke="#ffd12e" stroke-width="3.6"/></g></svg>`;
+export const hackingChip = (say = (t) => t) => `<svg class="openchip" viewBox="-100 -100 200 200" aria-hidden="true">${DEFS.replace(/id="/g, 'id="hk-')}${ring('near', 0, 3.2)}${ring('far', 8.4, 11.6)}<g transform="translate(-11 11)"><circle r="92" fill="${ink}" stroke="#8d8a80" stroke-width="2"/><circle r="84" fill="url(#hk-rd)"/><g transform="translate(-50 50) rotate(45)"><circle cx="-24" r="10" fill="none" stroke="${lb}" stroke-width="8"/><path d="M-14 0H32M19 0V12M29 0V9" stroke="${lb}" stroke-width="8" fill="none"/></g></g>
+<g transform="translate(10 -10)" class="lid">${chip(0,0,91,'#25231c',text(0, 9, 27, say('Hacking'), undefined, say('Hacking').length > 7 ? 'textLength="104" lengthAdjust="spacingAndGlyphs"' : ''))}<circle r="63.7" fill="none" stroke="#ffd12e" stroke-width="3.6"/></g></svg>`;
 
 // The deck on /advanced/hacking/. `live` maps a card's key to its quiz's address; the others lie
 // face down, and screen readers hear once how many they are.
 export function deckHtml(live, say) {
   const first = deck.find((c) => !live[c.key])?.key;
   const cards = deck.map(({ key }) => (live[key]
-    ? `<li class="up-card"><a href="${live[key]}">${cardHtml(key)}</a></li>`
+    ? `<li class="up-card"><a href="${live[key]}">${cardHtml(key, say)}</a></li>`
     : `<li class="down-card${key === first ? ' first-down' : ''}" aria-hidden="true"><img src="/cards/hacking/back-${key}.svg" width="500" height="700" alt=""></li>`)).join('');
   const coming = deck.filter((c) => !live[c.key]).length;
   const note = coming === 1 ? say('One more subject is coming.') : say('{0} more subjects are coming.').replace('{0}', coming);

@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { commentOf } from '../public/say.js';
 import { joker, shownTopics, topics } from '../topics.js';
+import { deck } from '../public/deck.js';
 
 // Text that consists of code or numbers only stays as it is.
 export const isProse = (text) => /[A-Za-z]{2,}/.test(text.replace(/`[^`]*`/g, ''));
@@ -12,7 +13,10 @@ const calls = (file) => [...readFileSync(file, 'utf8').matchAll(/\bsay\('((?:\\.
 export const common = () => [...new Set([
   ...['build.js', ...readdirSync('public').filter((f) => f.endsWith('.js')).map((f) => `public/${f}`)].flatMap(calls),
   ...[...topics, joker].flatMap((t) => [t.title, t.name, ...(t.search ? [t.search] : [])]),
-  ...joker.sections.map((s) => s.search),
+  ...joker.sections.flatMap((s) => [s.search, s.name]),
+  // The names in the "Quizzes" menu, on the topics' cards and on the Hacking deck.
+  ...shownTopics.flatMap((t) => t.quizzes.flatMap((q) => [q.menu, ...(q.card ? [q.card] : [])])),
+  ...deck.map((c) => c.name),
 ])];
 export const learn = () => [...new Set([
   ...['learn/page.html', 'learn/topic.html'].flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/\[\[(.+?)\]\]/g)].map((m) => m[1])),

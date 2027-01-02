@@ -9,8 +9,8 @@ export const deck = [
 ].map(([key, rank, name]) => ({ key, rank, name }));
 
 // A face-up card: the picture, and its name as real text over the lower part.
-export function cardHtml(key) {
+export function cardHtml(key, say = (t) => t) {
   const card = deck.find((c) => c.key === key);
   if (!card) throw new Error(`No Hacking card "${key}"`);
-  return `<span class="hcard"><img src="/cards/hacking/${key}.svg" width="500" height="700" alt=""><span class="hname">${card.name}</span></span>`;
+  return `<span class="hcard"><img src="/cards/hacking/${key}.svg" width="500" height="700" alt=""><span class="hname">${say(card.name)}</span></span>`;
 }

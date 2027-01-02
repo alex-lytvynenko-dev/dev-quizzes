@@ -129,12 +129,12 @@ function bomb() {
     + mirrored(stroke('M22 16C28 12 34 17 32 23C30 28 24 27 26 23', CREAM, 2.4))
     + `<path d="M-9-30L-5-40H5L9-30Q0-26-9-30Z" fill="${GOLD}"/><g transform="translate(0 -45) scale(1.34) translate(0 45)">${fuse}</g></g>`;
 }
-const banner = () => mirrored(`<path d="M29 46L42 49L36 55L42 62L29 61Z" fill="${CREAM}" stroke="${BLACK}" stroke-width="1.8" stroke-linejoin="round"/>`)
+const banner = (say) => mirrored(`<path d="M29 46L42 49L36 55L42 62L29 61Z" fill="${CREAM}" stroke="${BLACK}" stroke-width="1.8" stroke-linejoin="round"/>`)
   + `<path d="M-34 37Q0 32 34 37V61Q0 56-34 61Z" fill="${CREAM}" stroke="${BLACK}" stroke-width="1.9" stroke-linejoin="round"/>`
-  + `<text x="1" y="50.5" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing="2" fill="${BLACK}" ${FONT}>BASICS</text>`;
-function card(p, cx, cy, w) {
+  + `<text x="1" y="50.5" text-anchor="middle" font-size="11.5" font-weight="800" letter-spacing="2" fill="${BLACK}" ${FONT}>${escapeHtml(say('BASICS'))}</text>`;
+function card(p, cx, cy, w, say) {
   const index = `<g transform="translate(-55 -90)"><path d="${ACE}" fill="${BLACK}" fill-rule="evenodd"/><path d="${SPADE}" transform="translate(0 34) scale(0.15)" fill="${BLACK}"/></g>`;
-  const face = `${index}<g transform="rotate(180)">${index}</g>${bomb()}${banner()}`;
+  const face = `${index}<g transform="rotate(180)">${index}</g>${bomb()}${banner(say)}`;
   return `<g aria-hidden="true" transform="translate(${f(cx)} ${f(cy)}) rotate(-8) scale(${Math.round((w / 140) * 1000) / 1000})" filter="url(#${p}lift)"><rect x="-70" y="-98" width="140" height="196" rx="10" fill="${CREAM}" stroke="#c9bd9c" stroke-width="1.2"/>${face}</g>`;
 }
 
@@ -151,7 +151,7 @@ function defs(p) {
 }
 
 // One drawing: wide for a column beside the text, narrow for a phone, where the names always show.
-function drawing(basics, done, narrow) {
+function drawing(basics, done, narrow, say) {
   const p = narrow ? 'fn-' : 'fw-';
   const n = basics.length;
   const width = narrow ? 360 : 472, gap = narrow ? 46 : 42, size = narrow ? 42 : 34;
@@ -187,14 +187,15 @@ function drawing(basics, done, narrow) {
       ? `<text x="${f(ox + size / 2 + 6)}" y="${f(y + 4)}" font-size="11.5" letter-spacing=".8" font-weight="700" fill="${CREAM}"${basic.name.length === longest ? ` textLength="${nameWidth}" lengthAdjust="spacingAndGlyphs"` : ''} ${FONT}>${name.toUpperCase()}</text>`
       : `<text class="fuse-name" x="${ox - size / 2 - 10}" y="${f(y - 14)}" text-anchor="end" font-size="14" font-weight="800" letter-spacing="3" fill="#ffe8b0" ${FONT}>${name.toUpperCase()}</text>`;
     const firework = (fireworks[basic.id] ?? anyRocket)(p, spent);
-    const state = spent ? 'finished' : lit ? 'not finished, the next one to learn' : 'not finished';
-    lines += `<a href="/${basic.id}/" aria-label="${name} quiz, ${state}"><rect class="fuse-ring" x="${f(x0 - 12)}" y="${f(y - gap / 2 + 1)}" width="${f((narrow ? width : ox + size / 2 + 4) - x0 + 12)}" height="${gap - 2}" rx="8"/>`
+    const spoken = spent ? say('{0} quiz, finished', name) : lit ? say('{0} quiz, not finished, the next one to learn', name) : say('{0} quiz, not finished', name);
+    lines += `<a href="/${basic.id}/" aria-label="${spoken}"><rect class="fuse-ring" x="${f(x0 - 12)}" y="${f(y - gap / 2 + 1)}" width="${f((narrow ? width : ox + size / 2 + 4) - x0 + 12)}" height="${gap - 2}" rx="8"/>`
       + `${trail}${rest}<g transform="translate(${ox} ${f(y)}) scale(${size / 100})"><g filter="url(#${p}${spent ? 'spent' : 'lift'})">${firework}</g></g>${label}</a>`;
     if (spent) over += `<path d="M${ox - 4} ${f(y - 15)}c-7-5 6-8 0-9" fill="none" stroke="#e8e2d4" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>`;
     if (lit) over += `<ellipse cx="${f(x)}" cy="${f(yx)}" rx="${30}" ry="${20}" fill="url(#${p}glow)"/>${spark(x, yx, 13)}`;
   });
-  return `<svg class="fuse-${narrow ? 'narrow' : 'wide'}" viewBox="0 0 ${width} ${f(height)}" width="${width}" height="${f(height)}">${defs(p)}${lines}${card(p, cx, cy, cardWidth)}<g aria-hidden="true" pointer-events="none">${over}</g></svg>`;
+  return `<svg class="fuse-${narrow ? 'narrow' : 'wide'}" viewBox="0 0 ${width} ${f(height)}" width="${width}" height="${f(height)}">${defs(p)}${lines}${card(p, cx, cy, cardWidth, say)}<g aria-hidden="true" pointer-events="none">${over}</g></svg>`;
 }
 
 // `done` lists the ids of the basics whose final test has been passed.
-export const fuseHtml = (basics, done = []) => `<nav class="fuse" aria-label="Basics to learn first">${drawing(basics, done, false)}${drawing(basics, done, true)}</nav>`;
+const english = (text, ...values) => text.replace(/\{(\d)\}/g, (all, n) => values[n] ?? all);
+export const fuseHtml = (basics, done = [], say = english) => `<nav class="fuse" aria-label="${escapeHtml(say('Basics to learn first'))}">${drawing(basics, done, false, say)}${drawing(basics, done, true, say)}</nav>`;
