@@ -238,7 +238,7 @@ async function buildSite(name, code) {
   const contact = feedback(say);
   const write = (path, { title, description, content = '', index = false, data, onlyFrom }) => {
     // The page that the other languages lead to, if this one is in one language only.
-    const other = onlyFrom ?? (site.englishOnly ? '/' : undefined);
+    const other = site.englishOnly ? '/' : onlyFrom;
     const values = {
       class: site.deck ? `${name} deck-quiz` : name, name: site.name, color: site.color, title, description, lang: tagOf(code),
       url: `${site.url}${base(code)}${path}`, site: `/${name}`, image: `${site.url}${base(code)}/preview.png`,

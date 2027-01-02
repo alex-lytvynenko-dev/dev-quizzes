@@ -1,6 +1,6 @@
 // Pages that show every question of a stage with its answer, for search engines and for reading.
 // A trial, in English only: https://keeplearning.dev/<quiz>/<stage>/questions/.
-// To add a stage, name it here. To add a quiz, also set `questionPages` in its site.js.
+// To add a stage, give it a title here and name it in `questionPages` in its quiz's site.js.
 import { escapeHtml, highlight, richText } from './public/logic.js';
 
 const TITLES = {
@@ -17,6 +17,26 @@ const TITLES = {
     design: 'SQL INSERT, UPDATE and table design',
     subqueries: 'SQL subqueries and window functions',
     indexes: 'SQL indexes and transactions',
+  },
+  eks: {
+    identity: 'EKS access, IRSA and Pod Identity',
+    networking: 'EKS networking, VPC CNI and max pods',
+    compute: 'EKS nodes, Karpenter and Auto Mode',
+    upgrades: 'EKS cluster upgrades and add-ons',
+    troubleshooting: 'EKS troubleshooting and NotReady nodes',
+  },
+  'ai-attacks': {
+    'ai-attacks-injection': 'Prompt injection attacks',
+    'ai-attacks-agents': 'AI agent and MCP security',
+  },
+  'supply-chain': {
+    'supply-chain-dependencies': 'Typosquatting and dependency confusion',
+  },
+  'web-exploitation': {
+    'web-oauth': 'OAuth and OpenID Connect security',
+  },
+  'cloud-attacks': {
+    'cloud-attacks-k8s': 'Kubernetes RBAC and cluster security',
   },
 };
 
@@ -36,7 +56,7 @@ const questionHtml = (options) => (q) => `<article id="${q.id}"><h3>${richText(q
 
 // The page of one stage, or nothing if it has none. `options` puts the options of a question in order.
 export function questionPage(site, stage, prefix, options) {
-  const subject = TITLES[site][stage.id];
+  const subject = TITLES[site]?.[stage.id];
   if (!subject) return null;
   const count = stage.questions.length;
   const title = `${subject}: ${count} questions and answers`;

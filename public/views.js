@@ -80,7 +80,7 @@ export function lessonHtml(stage, answered = 0) {
     <details class="contents"><summary>${say('Contents: {0} examples', stage.lesson.length)}</summary><ol>${stage.lesson.map((l) => `<li><a href="#${l.id}">${richText(l.title)}</a></li>`).join('')}</ol></details>
     ${cards.join('')}
     <div class="row">${start}<a class="btn" href="${base}/${stage.id}/tasks/">${say('Hands-on tasks')}</a><a class="btn" href="${base}/">${say('All stages')}</a></div>
-    <p class="note">${say('Questions are picked at random from {0}, so every attempt is different. Up to three that you missed before come back.', stage.questions.length)}${site.questionPages && lang === 'en' ? ` <a href="${base}/${stage.id}/questions/">Read all ${stage.questions.length} questions with answers</a>` : ''}</p>
+    <p class="note">${say('Questions are picked at random from {0}, so every attempt is different. Up to three that you missed before come back.', stage.questions.length)}${site.questionPages?.includes(stage.id) && lang === 'en' ? ` <a href="${base}/${stage.id}/questions/">Read all ${stage.questions.length} questions with answers</a>` : ''}</p>
   </div>`;
 }
 
